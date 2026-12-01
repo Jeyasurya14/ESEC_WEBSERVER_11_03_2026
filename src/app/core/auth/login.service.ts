@@ -1,12 +1,12 @@
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { apiRequest } from '../api/api-request';
-import { Injectable, computed, inject, signal, DestroyRef } from '@angular/core';
 
-import { assertNever, namedValues } from '../utils/data';
-import { ApiResult, LoginType, UserDetailRow, UserDetails, UserMenu } from '../models';
 import { ApiService, sqlString } from '../api/api.service';
 import { sidebarMenuNames } from '../menu/menu-rules';
 import { MenuService } from '../menu/menu.service';
+import { ApiResult, LoginType, UserDetailRow, UserDetails, UserMenu } from '../models';
 import { BrowserStorage, StorageKey } from '../storage/browser-storage.service';
+import { assertNever, namedValues } from '../utils/data';
 
 export type { LoginType } from '../models';
 
@@ -61,7 +61,6 @@ export class LoginService {
     if (!userId || !isLoginType(loginType)) {
       return false;
     }
-
     try {
       return await this.startSession(loginType, userId, loginAttemptId);
     } catch {
@@ -89,7 +88,6 @@ export class LoginService {
 
     if (!(await this.startSession(loginType, userId, loginAttemptId))) return false;
 
-    // Remember who signed in, so a page reload keeps the session.
     this.storage.setHidden(StorageKey.userId, userId);
     this.storage.setHidden(StorageKey.loginType, loginType);
     if (loginType === 'AD LOGIN') {
@@ -110,6 +108,7 @@ export class LoginService {
 
     this.allowedMenus.set(menus);
     this.currentUser.set(user);
+
     if (loginType !== 'ADMIN') void this.loadPersonalMenus(userId, loginAttemptId);
     return true;
   }

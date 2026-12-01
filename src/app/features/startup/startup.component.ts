@@ -37,6 +37,7 @@ export class StartupComponent implements OnInit {
   private readonly storage = inject(BrowserStorage);
 
   readonly startupStatus = signal<StartupState>({ kind: 'connecting' });
+
   readonly statusMessage = computed(() => {
     const startupState = this.startupStatus();
     switch (startupState.kind) {
@@ -118,7 +119,6 @@ export class StartupComponent implements OnInit {
     this.storage.set(StorageKey.today, formatDate(new Date()));
     this.storage.set(StorageKey.version, APP_VERSION);
 
-    // A user remembered from before a page reload goes straight back to the home screen.
     await this.loginService.restoreSession();
     this.loginService.setLicenseReady(true);
   }

@@ -81,7 +81,7 @@ export function utilizationQuery(
 
 export function utilizationHoliday(row: LicenseRecord): boolean {
   const holiday = row['holi_date'] ?? row['holi'];
-  return holiday === 'string' && holiday.toUpperCase() === 'Y';
+  return typeof holiday === 'string' && holiday.toUpperCase() === 'Y';
 }
 
 export interface UtilizationStatistic {

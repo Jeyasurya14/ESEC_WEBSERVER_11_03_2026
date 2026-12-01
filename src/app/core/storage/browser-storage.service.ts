@@ -1,6 +1,6 @@
-import { literal } from '../utils/data';
 import { Injectable } from '@angular/core';
 import * as CryptoJS from 'crypto-js';
+import { literal } from '../utils/data';
 
 export const StorageKey = literal({
   userId: 'loggedInUsername',
@@ -50,17 +50,13 @@ export class BrowserStorage {
   set(storageKey: StorageKey, value: string | number): void {
     try {
       localStorage.setItem(storageKey, String(value));
-    } catch {
-      // Storage unavailable: nothing is remembered.
-    }
+    } catch {}
   }
 
   remove(storageKey: StorageKey): void {
     try {
       localStorage.removeItem(storageKey);
-    } catch {
-      // Storage unavailable: nothing to remove.
-    }
+    } catch {}
   }
 
   setHidden(storageKey: StorageKey, value: string): void {

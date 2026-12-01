@@ -1,10 +1,10 @@
+import { DestroyRef, Injectable, inject } from '@angular/core';
 import { apiRequest } from '../api/api-request';
-import { Injectable, inject, DestroyRef } from '@angular/core';
 
-import { LoginType, MenuDefinition, MenuPermissionRow, UserMenu } from '../models';
 import { ApiService, sqlString } from '../api/api.service';
+import { LoginType, MenuDefinition, MenuPermissionRow, UserMenu } from '../models';
+import { OPTIONAL_MENU_DEFINITIONS, myReportMenus, type MyReportMenuRow } from './menu-catalog';
 import { adminMenus, resolvePermittedMenus } from './menu-rules';
-import { myReportMenus, type MyReportMenuRow, OPTIONAL_MENU_DEFINITIONS } from './menu-catalog';
 
 @Injectable({ providedIn: 'root' })
 export class MenuService {
@@ -21,11 +21,11 @@ export class MenuService {
       this.loadCatalog(),
       this.loadPermissions(userId),
     ]);
+
     const permitted = resolvePermittedMenus(
       [...menuCatalog, ...OPTIONAL_MENU_DEFINITIONS],
       permissionList,
     );
-    // The personal report procedure is the source of access for this module.
     return permitted.filter((menu) => menu.mainMenuName !== 'MY REPORTS');
   }
 
@@ -39,7 +39,6 @@ export class MenuService {
         ? myReportMenus(result.message)
         : [];
     } catch {
-      // Optional on installations without My Reports. The main permission list still applies.
       return [];
     }
   }

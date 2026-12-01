@@ -1,6 +1,5 @@
 import type { MenuDefinition, UserMenu } from '../models';
 
-// These modules have standard company menu keys even when a bundled catalog omits them.
 export const OPTIONAL_MENU_DEFINITIONS: readonly MenuDefinition[] = [
   { RT_M_REF_NO: 0, RT_M_NAME: 'Cost', RT_M_LIST: 'Organization, Division, Department' },
   {
