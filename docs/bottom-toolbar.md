@@ -41,10 +41,10 @@ and 13 Group. Configured Division/Department labels are preserved.
 | Action                | Company dispatch                               | Availability                       | New destination                                     |
 | --------------------- | ---------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
 | Summary               | `loadSummary`                                  | All four                           | `LicenseSummary`                                    |
-| Utilization           | `loadUtilzDate`; Group `loadDateTimeRange`     | All four                           | `LicenseDetail` / `GroupDetails`                    |
+| Utilization           | `loadUtilzDate`; Group `loadDateTimeRange`     | All four                           | `LicenseDetail` with the selected scope             |
 | History               | `loadHistory`                                  | Organization                       | `LicenseDetail`                                     |
 | QOS                   | `loadQOS`                                      | Organization                       | `LicenseDetail`                                     |
-| Heatmap               | `loadHeatmap`                                  | All four                           | `LicenseDetail` / `GroupDetails`                    |
+| Heatmap               | `loadHeatmap`                                  | All four                           | `LicenseDetail` with the selected scope             |
 | Month                 | `loadMonth`                                    | Organization                       | `LicenseDetail`                                     |
 | Date                  | `loadDate`                                     | Organization, Group                | `LicenseDetail` / `GroupDetails`                    |
 | Member                | `loadMember`                                   | Group                              | `GroupDetails`                                      |
@@ -73,13 +73,13 @@ values from a display label.
 
 ## New implementation
 
-| File                                                                 | Responsibility                                                                   |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `src/app/shared/report-action-bar/report-action-bar.{ts,html,scss}`  | Reusable visual toolbar, scrolling, keyboard focus, selected and disabled states |
-| `src/app/reports/license/drilldown/license-actions.ts`               | Typed action ids, scope order, configured labels and Bundle availability         |
-| `src/app/reports/license/drilldown/license-drilldown-loader.ts`      | Lazy destinations with consistent report context inputs                          |
-| `src/app/reports/license/drilldown/license-drilldown.{ts,html,scss}` | Arm/open behavior, workspace tabs, loading, retry and stale-load guards          |
-| `src/app/reports/license/drilldown/drilldown-range.ts`               | Date boundaries resolved when opening a report                                   |
+| File                                                                      | Responsibility                                                                   |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/app/shared/report-action-bar/report-action-bar.{ts,html,scss}`       | Reusable visual toolbar, scrolling, keyboard focus, selected and disabled states |
+| `src/app/reports/license/bottom-reports/license-actions.ts`               | Typed action ids, scope order, configured labels and Bundle availability         |
+| `src/app/reports/license/bottom-reports/license-drilldown-loader.ts`      | Lazy destinations with consistent report context inputs                          |
+| `src/app/reports/license/bottom-reports/license-drilldown.{ts,html,scss}` | Arm/open behavior, workspace tabs, loading, retry and stale-load guards          |
+| `src/app/reports/license/bottom-reports/drilldown-range.ts`               | Date boundaries resolved when opening a report                                   |
 
 All four screens use the shared Organization template and coordinator. Report settings travel as
 one object; thresholds and heatmap colors are derived from it rather than duplicated inputs.

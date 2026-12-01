@@ -13,8 +13,8 @@ loop and missing-log-file alert are commented out in the source.
 | File                                                | Responsibility                                                                                                     |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `shared/status-bar/status-bar.ts`, `.html`, `.scss` | One footer, draft editors, validation, preference saves, active-report refresh/loading/timestamp and user identity |
-| `shared/status-bar/report-controls.ts`              | Typed control contract, parameter metadata, local-calendar presets and safe restoration of company preferences     |
-| `shared/report-refresh.ts`                          | Registers each report's refresh handle and optional controls; removes both with the report                         |
+| `shared/report-state/report-controls.ts`            | Typed control contract, parameter metadata, local-calendar presets and safe restoration of company preferences     |
+| `shared/report-state/report-refresh.ts`             | Registers each report's refresh handle and optional controls; removes both with the report                         |
 | `features/tabs/tab.service.ts`                      | Selects the active tab's handle and removes it when the tab closes                                                 |
 | `shared/filters/report-filters.ts`                  | Restores footer defaults using the already-loaded user preferences                                                 |
 
@@ -49,7 +49,7 @@ already owned by existing reports remain in those reports.
 
 ## Heatmap responsiveness
 
-`shared/charts/heatmap-options.ts` caches normalized immutable responses by array identity and
+`shared/heatmap/heatmap-options.ts` caches normalized immutable responses by array identity and
 metric. Display filters reuse parsed dates, values and holiday flags. Native matrix headers
 stay in their own scroll surface. `HeatmapChart` keeps the full scrollbar but supplies only
 visible date rows plus a four-row buffer to Highcharts. Scroll updates share one animation

@@ -17,17 +17,15 @@ component makes their purpose clear. A rename should explain the code without ad
 | `reports/license/custom-report/`           | Feature selection, saved sessions and custom report views                      |
 | `reports/license/feature-groups/`          | Create, edit and use feature groups                                            |
 | `reports/license/organization-comparison/` | Compare organization usage by year or month                                    |
-| `reports/license/drilldown/`               | Bottom report actions, date ranges and report loading                          |
-| `reports/license/detail/`                  | Shared detail screen, queries, charts, columns and usage calculations          |
-| `reports/license/group-details/`           | Detail reports for a division, department or group                             |
-| `reports/license/bundle/`                  | Bundle comparison screen and matrix calculations                               |
-| `reports/license/summary/`                 | Summary charts, indicators and their data loader                               |
-| `reports/license/grouped-reports.ts`       | Organization/Division/Department/Group query and column helpers                |
-| `shared/report-refresh.ts`                 | Connects a report to the shared footer and removes it on destruction           |
+| `reports/license/bottom-reports/`          | Bottom report actions, lazy loading, detail screens, Summary and Bundle        |
+| `reports/license/shared/`                  | License-specific query helpers, columns, chart config and styles               |
+| `shared/report-state/`                     | Data loading, refresh, settings and report controls                            |
+| `shared/utils/`                            | Date and form helpers and percentile math                                      |
+| `shared/report-action-bar/`                | Reusable report selector with keyboard navigation and overflow scrolling       |
 | `shared/status-bar/`                       | Bottom status bar, report controls and saved parameter defaults                |
 | `shared/gauge/gauge-grid.ts`               | Gauge cards loaded while scrolling                                             |
-| `shared/charts/heatmap-options.ts`         | Heatmap dates, values, colors and display options                              |
-| `shared/charts/heatmap-chart.ts`           | Heatmap headers and visible-row chart rendering                                |
+| `shared/heatmap/heatmap-options.ts`        | Heatmap dates, values, colors and display options                              |
+| `shared/heatmap/heatmap-chart.ts`          | Heatmap headers and visible-row chart rendering                                |
 | `shared/grid/column-visibility.ts`         | Reads and applies saved hidden-column choices                                  |
 
 ## Main renames
@@ -38,9 +36,9 @@ component makes their purpose clear. A rename should explain the code without ad
 | `report-type-one`         | `custom-report`           |
 | `my-feature`              | `feature-groups`          |
 | `organization-year-month` | `organization-comparison` |
-| `navigation`              | `drilldown`               |
+| `navigation`, `drilldown` | `bottom-reports`          |
 | `scoped-detail`           | `group-details`           |
-| `license-result-chart`    | `license-chart`           |
+| `license-result-chart`    | `metric-chart`            |
 | `report-query`            | `report-refresh`          |
 | `my-columns`              | `column-visibility`       |
 | `gauge-list`              | `gauge-grid`              |
