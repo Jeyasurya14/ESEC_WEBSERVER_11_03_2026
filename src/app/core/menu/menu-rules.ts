@@ -1,7 +1,7 @@
 import { MenuDefinition, UserMenu } from '../models';
 
 export function resolvePermittedMenus(
-  catalog: MenuDefinition[],
+  catalog: readonly MenuDefinition[],
   permissionList: string,
 ): UserMenu[] {
   const permittedKeys = new Set(permissionList.split(','));
@@ -67,7 +67,31 @@ const MENUS_WITHOUT_SIDEBAR_ICON = new Set([
   'SOFTWARE RESERVATION',
 ]);
 
-export function sidebarMenuNames(menus: UserMenu[]): string[] {
+const COMPANY_MODULE_ORDER = [
+  'SOFTWARE DASHBOARD',
+  'DASHBOARD',
+  'COST',
+  'BILLING',
+  'MY REPORTS',
+  'LICENSE',
+  'CLOUD',
+  'APPLICATION',
+  'ADDON LICENSE',
+  'LICENSE LOGS',
+  'PROCESS',
+  'ASSET',
+  'COMPLIANCE',
+  'HPC',
+  'MULTI SITE',
+  'SOFTWARE REGISTER',
+  'CONCURRENT',
+  'SOFTWARE',
+  'SPEND',
+  'ESEC INFO',
+  'CUSTOM LICENSE',
+];
+
+export function sidebarMenuNames(menus: readonly UserMenu[]): string[] {
   const menuNames = new Set<string>();
 
   for (const { mainMenuName } of menus) {
@@ -77,8 +101,8 @@ export function sidebarMenuNames(menus: UserMenu[]): string[] {
     }
   }
 
-  const nonAdminMenuNames = [...menuNames].filter((menuName) => menuName !== 'ADMIN');
-  const includesAdminMenu = menuNames.has('ADMIN');
-
-  return includesAdminMenu ? [...nonAdminMenuNames, 'ADMIN'] : nonAdminMenuNames;
+  const includesAdminMenu = menuNames.delete('ADMIN');
+  const ordered = COMPANY_MODULE_ORDER.filter((menuName) => menuNames.delete(menuName));
+  if (includesAdminMenu) return [...ordered, ...menuNames, 'ADMIN'];
+  return [...ordered, ...menuNames];
 }

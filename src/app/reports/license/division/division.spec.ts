@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ApiService } from '../../../core/api/api.service';
+import { ReportSettingsService } from '../../../shared/report-state/report-settings.service';
 import { Division } from './division';
 
 describe('License / Division', () => {
@@ -10,6 +11,7 @@ describe('License / Division', () => {
     TestBed.configureTestingModule({
       providers: [
         TabService,
+        ReportSettingsService,
         {
           provide: ApiService,
           useValue: {

@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ReportData, ReportQuery } from '../../../shared/report-data';
-import { GRID_REPORT_IMPORTS, GridReport } from '../grid-report';
+import { GRID_REPORT_IMPORTS, GridReport } from '../../../shared/grid/grid-report';
+import { ReportData, ReportQuery } from '../../../shared/report-state/report-data';
 import { GroupMemberRow, groupMemberCall, groupMemberColumns } from './group-member.data';
 
-/** License / Group Member: who belongs to which license reservation group. No range or filters. */
 @Component({
   selector: 'app-license-group-member',
   imports: GRID_REPORT_IMPORTS,
-  templateUrl: '../grid-report.html',
+  templateUrl: '../../../shared/grid/grid-report.html',
   host: { class: 'report-page report-fill' },
   providers: [ReportData],
   changeDetection: ChangeDetectionStrategy.OnPush,

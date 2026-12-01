@@ -15,6 +15,7 @@ describe('sign-in workflow and session state', () => {
     loadAsset: ReturnType<typeof vi.fn>;
     post: ReturnType<typeof vi.fn>;
     query: ReturnType<typeof vi.fn>;
+    call: ReturnType<typeof vi.fn>;
   };
 
   const profile = [
@@ -40,6 +41,7 @@ describe('sign-in workflow and session state', () => {
       getSetting: vi.fn().mockReturnValue('TRUE'),
       loadAsset: vi.fn().mockResolvedValue(catalog),
       post: vi.fn().mockReturnValue(of({ status: 'PASS', message: 1 })),
+      call: vi.fn().mockReturnValue(of({ status: 'PASS', message: [] })),
       query: vi.fn().mockImplementation((sql: string) => {
         const message = sql.includes('cltx_user_rt_a') ? [{ RT_A_LIST: permissions }] : profile;
         return of({ status: 'PASS', message });
@@ -137,6 +139,45 @@ describe('sign-in workflow and session state', () => {
 
     expect(loginService.mainMenuNames()).toEqual(['ESEC INFO', 'ADMIN']);
     expect(query().mock.calls.some(([sql]) => String(sql).includes('cltx_user_rt_a'))).toBe(false);
+    expect(api.call).not.toHaveBeenCalled();
+  });
+
+  it('adds configured Cost and Billing keys and only enables My Reports with positive counts', async () => {
+    permissions = 'BILLING_SUMMARY,DASHBOARD_CONFIGURATION,COST_DIVISION,COST_UNKNOWN';
+    api.call.mockReturnValue(
+      of({
+        status: 'PASS',
+        message: [
+          { rtype: 'SW_SVR', rcount: '2' },
+          { rtype: 'sw_usage', rcount: 0 },
+          { rtype: 'unknown', rcount: 10 },
+        ],
+      }),
+    );
+    await loginService.signInUser('ESEC LOGIN', 'john', 'password');
+
+    expect(api.call).toHaveBeenCalledWith("call esms_d.r_my_report_list('john');");
+    expect(loginService.mainMenuNames()).toEqual(['DASHBOARD', 'COST', 'BILLING', 'MY REPORTS']);
+    expect(loginService.menus().filter((menu) => menu.mainMenuName === 'MY REPORTS')).toEqual([
+      { mainMenuName: 'MY REPORTS', subMenuName: 'Server' },
+      { mainMenuName: 'MY REPORTS', subMenuName: 'Report Type 1' },
+    ]);
+    expect(loginService.menus()).not.toContainEqual({
+      mainMenuName: 'COST',
+      subMenuName: 'Unknown',
+    });
+  });
+
+  it('signs in while My Reports loads and ignores the response after sign-out', async () => {
+    const personal = new Subject<unknown>();
+    api.call.mockReturnValue(personal);
+    expect(await loginService.signInUser('ESEC LOGIN', 'john', 'password')).toBe(true);
+    expect(loginService.mainMenuNames()).toEqual(['DASHBOARD']);
+    loginService.signOut();
+    personal.next({ status: 'PASS', message: [{ rtype: 'sw_usage', rcount: 1 }] });
+    personal.complete();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(loginService.menus()).toEqual([]);
   });
 
   it('allows an empty permission list without granting any menu', async () => {

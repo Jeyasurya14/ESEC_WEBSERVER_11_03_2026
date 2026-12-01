@@ -143,11 +143,8 @@
   </aside>
   <section class="report-result" aria-label="Custom report results">
     @if (chosenFeatures().length) {
-      @if (
-        showChart() && !reportData.loading() && !reportData.error() && filters.settings();
-        as settings
-      ) {
-        <app-license-chart [rows]="rows()" [settings]="settings" [search]="searchText()" />
+      @if (showChart() && !reportData.loading() && !reportData.error() && filters.settings()) {
+        <app-metric-chart [rows]="rows()" [config]="chartConfig" [search]="searchText()" />
       } @else {
         <app-data-grid
           [rows]="rows()"

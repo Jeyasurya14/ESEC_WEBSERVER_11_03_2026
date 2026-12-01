@@ -5,22 +5,19 @@ import { Gauge } from './gauge';
 export interface GaugeStat {
   label: string;
   value: string;
+  highlightUsage?: boolean;
 }
 
 @Component({
   selector: 'app-gauge-tile',
   imports: [Gauge],
   template: `
-    <div class="gauge-tile-header">
-      <span class="gauge-tile-eyebrow">License usage</span>
-      <span class="gauge-tile-badge"><span aria-hidden="true"></span>{{ usageBand() }} usage</span>
-    </div>
     <p class="gauge-tile-title" [title]="title()">{{ title() }}</p>
     <app-gauge [percent]="percent()" [limits]="limits()" [ariaLabel]="title()" />
     @if (stats().length) {
       <dl class="gauge-tile-stats">
         @for (stat of stats(); track stat.label) {
-          <div class="gauge-tile-stat">
+          <div class="gauge-tile-stat" [class.gauge-tile-stat-usage]="stat.highlightUsage">
             <dt class="gauge-tile-stat-label">{{ stat.label }}</dt>
             <dd class="gauge-tile-stat-value" [title]="stat.value">{{ stat.value }}</dd>
           </div>
@@ -38,8 +35,9 @@ export class GaugeTile {
   readonly limits = input.required<BandLimits>();
   readonly stats = input<readonly GaugeStat[]>([]);
 
-  protected readonly usageBand = computed(() =>
-    bandOf(Number.isFinite(this.percent()) ? this.percent() : 0, this.limits()),
-  );
-  protected readonly accentColor = computed(() => bandColor(this.usageBand(), this.limits()));
+  protected readonly accentColor = computed(() => {
+    const percent = this.percent();
+    const limits = this.limits();
+    return bandColor(bandOf(Number.isFinite(percent) ? percent : 0, limits), limits);
+  });
 }

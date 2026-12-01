@@ -1,0 +1,74 @@
+<div class="report-toolbar" role="toolbar" [attr.aria-label]="menu().subMenuName + ' filters'">
+  <app-search-filter [(text)]="filters.search" />
+  @if (scope()) {
+    <app-feature-group-filter [(group)]="filters.featureGroup" />
+    <label class="filter">
+      <span class="filter-label">Month</span>
+      <input type="month" [value]="month()" (change)="month.set(inputValue($event))" />
+    </label>
+    <app-search-filter [(text)]="scopeSearch" [placeholder]="'Find ' + menu().subMenuName" />
+    <label class="filter">
+      <span class="filter-label">{{ menu().subMenuName }}</span>
+      <select [value]="selection()" (change)="selection.set(inputValue($event))">
+        <option value="">Select {{ menu().subMenuName }}</option>
+        @for (choice of choices(); track choice) {
+          <option [value]="choice">{{ choice }}</option>
+        }
+      </select>
+    </label>
+    @if (scopeOptions.error()) {
+      <button type="button" class="action" (click)="scopeOptions.reload()">Retry selections</button>
+    }
+  } @else {
+    <app-range-filter [(range)]="filters.range" />
+    <details class="configuration-filter">
+      <summary>Configurations</summary>
+      <div class="configuration-choices">
+        <app-search-filter [(text)]="configurationSearch" placeholder="Find configuration" />
+        <button type="button" class="action" (click)="filters.selectConfigurations(null)">
+          Select all
+        </button>
+        @for (name of visibleConfigurations(); track name) {
+          <app-check-filter
+            [label]="name"
+            [checked]="selectedConfigurations()?.has(name) ?? true"
+            (toggled)="toggleConfiguration(name)"
+          />
+        }
+      </div>
+    </details>
+  }
+  <app-option-filter [(option)]="filters.option" />
+  @if (filters.settings(); as settings) {
+    <app-usage-band-filter [(selected)]="filters.bands" [limits]="settings" />
+  }
+  @if (scope()) {
+    <app-server-status-filter [(status)]="filters.serverStatus" />
+    <app-expiry-filter [(notExpired)]="filters.notExpired" />
+  }
+  <span class="toolbar-trailing row-count">Rows: {{ rowCount() }}</span>
+</div>
+<app-data-grid
+  [rows]="rows()"
+  [columns]="columns()"
+  [hiddenColumns]="filters.hiddenColumns()"
+  [search]="filters.search()"
+  [loading]="report.loading() || scopeOptions.isLoading()"
+  [emptyText]="
+    report.error() || (scope() && !selection() ? 'Select a scope to load the report.' : '')
+  "
+  (rowCount)="rowCount.set($event)"
+  (filtersCleared)="filters.search.set('')"
+/>
+@if (filters.settings(); as settings) {
+  <app-license-drilldown
+    [scope]="scope() ?? 'organization'"
+    [configuration]="!scope()"
+    [inheritRange]="true"
+    [allowedActions]="scope() ? undefined : configurationActions"
+    [tile]="activeTile()"
+    [allRows]="rows()"
+    [reportSettings]="settings"
+    [reportRange]="reportRange()"
+  />
+}

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
-import { parseDate } from '../dates';
+import { parseDate } from '../utils/dates';
 import { CheckFilter } from './check-filter';
 
 export function isNotExpired(expiryValue: unknown, today: Date): boolean {

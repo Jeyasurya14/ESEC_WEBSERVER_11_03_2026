@@ -1,6 +1,7 @@
+import { InjectionToken } from '@angular/core';
 import { ColGroupDef } from 'ag-grid-community';
-import { Column } from './columns';
 import { isRecord } from '../../core/utils/data';
+import { Column } from './columns';
 
 const DEFAULT_HIDDEN: Readonly<Record<string, boolean>> = {
   user_name: true,
@@ -43,8 +44,15 @@ const DEFAULT_HIDDEN: Readonly<Record<string, boolean>> = {
   expiry: false,
 };
 
-export function readColumnVisibility(savedColumns: unknown): Record<string, boolean> {
-  const hiddenColumns = { ...DEFAULT_HIDDEN };
+export const REPORT_COLUMN_VISIBILITY_DEFAULTS = new InjectionToken<
+  Readonly<Record<string, boolean>>
+>('Report column visibility defaults', { factory: () => DEFAULT_HIDDEN });
+
+export function readColumnVisibility(
+  savedColumns: unknown,
+  defaults: Readonly<Record<string, boolean>> = DEFAULT_HIDDEN,
+): Record<string, boolean> {
+  const hiddenColumns = { ...defaults };
   if (Array.isArray(savedColumns)) {
     for (const column of savedColumns) {
       if (
@@ -59,7 +67,6 @@ export function readColumnVisibility(savedColumns: unknown): Record<string, bool
   return hiddenColumns;
 }
 
-/** Applies "My Columns" to a report's column list; columns it doesn't mention keep their own setting. */
 export function applyColumnVisibility<T>(
   columns: Column<T>[],
   hiddenColumns: Record<string, boolean>,

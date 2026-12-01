@@ -18,7 +18,7 @@ import {
   textColumn,
   toNumber,
 } from '../../../shared/grid/columns';
-import { ReportSettings } from '../../../shared/report-settings.service';
+import { ReportSettings } from '../../../shared/report-state/report-settings.service';
 
 export interface OrganizationRow {
   divn?: string;
@@ -140,7 +140,7 @@ export function organizationTiles(
     percent: toNumber(row[selectedPercentField]) ?? 0,
     row,
     stats: [
-      { label: 'Percentage', value: formatNumber(row[selectedPercentField]) },
+      { label: 'Percentage', value: formatNumber(row[selectedPercentField]), highlightUsage: true },
       { label: 'Value', value: formatNumber(row[selectedQuantityField]) },
       { label: 'User', value: formatNumber(row.di) },
       { label: 'True Denial', value: formatNumber(row.td) },

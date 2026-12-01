@@ -12,7 +12,7 @@ import {
   reportParameter,
   reportTimes,
   restoreReportDefaults,
-} from './report-controls';
+} from '../report-state/report-controls';
 import { StatusBar } from './status-bar';
 
 @Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })

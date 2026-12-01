@@ -1,0 +1,112 @@
+@use '../../../styles/variables' as *;
+
+:host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 27px;
+  padding: 0 8px;
+  border: 1px solid #e1e7ef;
+  background: #fff;
+  color: $filter-text;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: $border-radius-sm;
+
+  &:hover {
+    border-color: #cbd5e1;
+    color: $primary;
+    background: #f0f5ff;
+  }
+
+  // Replace the page's default 3px outline ring with the same soft focus
+  // treatment the rest of the filter row uses, so opening/tabbing to a
+  // dropdown doesn't draw a heavy oval border around it.
+  &:focus-visible {
+    outline: none;
+    box-shadow: $filter-shadow-focus;
+    border-color: $filter-border-focus;
+  }
+}
+
+.dropdown-chevron {
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid $filter-icon;
+}
+
+.dropdown-menu {
+  // Fixed (not absolute under the trigger) so a toolbar that scrolls horizontally can't clip it -
+  // see the component for how its top/left/width are measured and set.
+  position: fixed;
+  z-index: 30;
+  // Tall enough that a typical option list (a handful of entries, maybe
+  // grouped) never needs to scroll; only an unusually long list does.
+  max-height: 340px;
+  margin: 0;
+  padding: $spacing-1;
+  overflow-y: auto;
+  list-style: none;
+  background: $filter-bg;
+  border: 1px solid $filter-border;
+  border-radius: $filter-radius;
+  box-shadow: $shadow-md;
+
+  // A slim, unobtrusive scrollbar for the rare list that does overflow,
+  // instead of the browser's bulky default track-and-arrow scrollbar.
+  scrollbar-width: thin;
+  scrollbar-color: $gray-300 transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $gray-300;
+    border-radius: $border-radius-sm;
+  }
+}
+
+.dropdown-group-label {
+  padding: $spacing-2 $spacing-2 2px;
+  color: $filter-label;
+  font-size: $font-size-xs;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dropdown-option {
+  padding: $spacing-2;
+  border-radius: $border-radius-sm;
+  color: $filter-text;
+  font-size: $font-size-base;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background $transition-fast,
+    color $transition-fast;
+
+  &.active {
+    background: $primary-light;
+  }
+
+  &.selected {
+    color: $primary-dark;
+    font-weight: 600;
+  }
+}

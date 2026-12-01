@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { UserMenu } from '../../core/models';
 import { loadReport } from '../../reports/report-registry';
-import type { ReportControls } from '../../shared/status-bar/report-controls';
+import type { ReportControls } from '../../shared/report-state/report-controls';
 
 export interface Tab {
   id: number;

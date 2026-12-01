@@ -1,5 +1,5 @@
 import { sqlString } from '../../../core/api/api.service';
-import { MONTHS } from '../../../shared/dates';
+import { MONTHS } from '../../../shared/utils/dates';
 import { UsageOption, quantityField } from '../../../shared/filters/option-filter';
 import {
   Column,
@@ -9,8 +9,8 @@ import {
   rowNumberColumn,
   textColumn,
 } from '../../../shared/grid/columns';
-import { ReportSettings } from '../../../shared/report-settings.service';
-import { LicenseRecord } from '../report-helpers';
+import { ReportSettings } from '../../../shared/report-state/report-settings.service';
+import { LicenseRecord } from '../shared/report-helpers';
 
 export type ComparisonMode = 'year' | 'month' | 'compare';
 

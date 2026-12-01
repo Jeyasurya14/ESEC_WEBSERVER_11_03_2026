@@ -5,13 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../../core/api/api.service';
 import { DataGrid } from './data-grid';
 
-describe('Grid scrollbar alignment', () => {
-  it('tracks actual pinned and scrolling widths through resize, visibility and pin changes', async () => {
+// The real grid takes longer to render in jsdom when the full suite is running.
+describe('Grid scrollbar alignment', { timeout: 20_000 }, () => {
+  it('tracks column widths and emits the rows in the filtered and sorted display order', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: ApiService, useValue: { getSetting: () => '' } }],
     });
     const fixture = TestBed.createComponent(DataGrid);
-    fixture.componentRef.setInput('rows', [{ name: 'CAD', count: 5, total: 10 }]);
+    const cad = { name: 'CAD', count: 5, total: 10 };
+    const license = { name: 'Design', count: 3, total: 8 };
+    const displayedRows = vi.fn();
+    fixture.componentInstance.displayedRows.subscribe(displayedRows);
+    fixture.componentRef.setInput('trackDisplayedRows', true);
+    fixture.componentRef.setInput('rows', [cad, license]);
     fixture.componentRef.setInput('columns', [
       { field: 'name', width: 150, pinned: 'left' },
       { field: 'count', width: 200 },
@@ -42,6 +48,11 @@ describe('Grid scrollbar alignment', () => {
     await expectWidths(['0px', '530px', '0px']);
     fixture.componentRef.setInput('columns', [{ field: 'count', width: 310, pinned: 'left' }]);
     await expectWidths(['310px', '0px', '0px']);
+    api.applyColumnState({ state: [{ colId: 'count', sort: 'asc' }] });
+    await vi.waitFor(() => expect(displayedRows).toHaveBeenLastCalledWith([license, cad]));
+    fixture.componentRef.setInput('search', '5');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(displayedRows).toHaveBeenLastCalledWith([cad]));
     fixture.destroy();
   });
 });

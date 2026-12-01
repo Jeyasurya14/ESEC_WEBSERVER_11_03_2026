@@ -1,4 +1,4 @@
-import { inputValue } from '../../../shared/input-value';
+import { inputValue } from '../../../shared/utils/input-value';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { UserMenu } from '../../../core/models';
-import { Dropdown } from '../../../shared/dropdown/dropdown';
+import { Dropdown } from '../../../shared/filters/dropdown';
 import { CheckFilter } from '../../../shared/filters/check-filter';
 import { OptionFilter } from '../../../shared/filters/option-filter';
 import { SearchFilter } from '../../../shared/filters/search-filter';
@@ -19,8 +19,10 @@ import {
 } from '../../../shared/filters/server-status-filter';
 import { ReportFilters } from '../../../shared/filters/report-filters';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
-import { LicenseRecord, isoDate, registerLicenseRefresh } from '../report-helpers';
+import { ReportData } from '../../../shared/report-state/report-data';
+import { formatSqlDate } from '../../../shared/utils/dates';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
+import { LicenseRecord } from '../shared/report-helpers';
 import {
   ComparisonMode,
   ComparisonRequest,
@@ -35,7 +37,7 @@ import {
   selector: 'app-organization-comparison',
   imports: [DataGrid, Dropdown, CheckFilter, OptionFilter, SearchFilter, ServerStatusFilter],
   templateUrl: './organization-comparison.html',
-  styleUrl: '../license-controls.scss',
+  styleUrl: '../shared/license-controls.scss',
   host: { class: 'report-page report-fill' },
   providers: [ReportData, ReportFilters],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,8 +55,8 @@ export class OrganizationComparison implements OnInit {
     { value: 'compare', label: 'Year vs Month' },
   ];
   readonly years = signal(`${new Date().getFullYear() - 1}, ${new Date().getFullYear()}`);
-  readonly startMonth = signal(isoDate(new Date(new Date().getFullYear(), 0, 1)).slice(0, 7));
-  readonly endMonth = signal(isoDate(new Date()).slice(0, 7));
+  readonly startMonth = signal(formatSqlDate(new Date(new Date().getFullYear(), 0, 1)).slice(0, 7));
+  readonly endMonth = signal(formatSqlDate(new Date()).slice(0, 7));
   readonly compareYear = signal(new Date().getFullYear() - 1);
   readonly primaryFeaturesOnly = signal(false);
   readonly rowCount = signal('');
@@ -112,7 +114,7 @@ export class OrganizationComparison implements OnInit {
         ? { kind: 'invalid', message }
         : { kind: 'load', sql: comparisonCall(this.reportRequest()) };
     });
-    registerLicenseRefresh(this.reportData, () => this.refresh());
+    registerReportRefresh(this.reportData, () => this.refresh());
   }
   ngOnInit(): void {
     void this.filters.start().then((settingsLoaded) => {

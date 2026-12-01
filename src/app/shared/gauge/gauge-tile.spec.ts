@@ -19,7 +19,7 @@ class HostComponent {
   percent = 72;
   limits: BandLimits = { lowBelow: 60, highFrom: 80 };
   stats: GaugeStat[] = [
-    { label: 'Percentage', value: '72' },
+    { label: 'Percentage', value: '72', highlightUsage: true },
     { label: 'Value', value: '1,204' },
   ];
 }
@@ -54,12 +54,15 @@ describe('GaugeTile', () => {
     expect(element.querySelector('.gauge-value')?.textContent).toBe('72%');
   });
 
-  it("accents the card with the gauge's own band colour", () => {
+  it('highlights the percentage stat with the usage color and removes the header', () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     const tile = instance(fixture.nativeElement.querySelector('app-gauge-tile'), HTMLElement);
 
-    // 72% is medium (>= 60, < 80) under this host's limits.
+    expect(tile.querySelector('.gauge-tile-header')).toBeNull();
+    const highlightedStats = tile.querySelectorAll('.gauge-tile-stat-usage');
+    expect(highlightedStats).toHaveLength(1);
+    expect(highlightedStats[0].querySelector('dt')?.textContent).toBe('Percentage');
     expect(tile.style.getPropertyValue('--tile-accent')).toBe(BAND_COLORS.medium);
   });
 });

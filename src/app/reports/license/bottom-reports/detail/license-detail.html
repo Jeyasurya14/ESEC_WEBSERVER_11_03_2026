@@ -1,0 +1,430 @@
+<div
+  class="report-toolbar detail-toolbar"
+  [class.heatmap-toolbar]="view() === 'heatmap'"
+  role="toolbar"
+  [attr.aria-label]="reportInfo().title + ' filters'"
+>
+  @if (view() === 'utilization' && !scatter()) {
+    <div class="utilization-periods" role="group" aria-label="Utilization period">
+      @for (period of utilizationPeriodButtons(); track period) {
+        <button
+          type="button"
+          class="action"
+          [title]="utilizationPeriods[period]"
+          [attr.aria-label]="utilizationPeriods[period]"
+          [attr.aria-pressed]="period === 'scatter' ? null : parameters().granularity === period"
+          (click)="selectUtilizationPeriod(period)"
+        >
+          {{ utilizationPeriods[period].charAt(0) }}
+        </button>
+      }
+    </div>
+  }
+  @if (
+    view() !== 'heatmap' &&
+    view() !== 'history' &&
+    view() !== 'qos' &&
+    (view() !== 'utilization' || layout() !== 'chart')
+  ) {
+    <app-search-filter [(text)]="searchText" />
+  }
+  <label class="filter"
+    ><span class="filter-label">From</span
+    ><input type="date" [value]="parameters().start" (change)="change('start', inputValue($event))"
+  /></label>
+  <label class="filter"
+    ><span class="filter-label">To</span
+    ><input type="date" [value]="parameters().end" (change)="change('end', inputValue($event))"
+  /></label>
+  @if (
+    reportInfo().times &&
+    (view() !== 'checkoutUser' || parameters().checkoutView === 'time') &&
+    (view() !== 'qos' || parameters().businessHours)
+  ) {
+    <input
+      type="time"
+      aria-label="Start time"
+      [value]="parameters().startTime"
+      (change)="change('startTime', inputValue($event))"
+    />
+    <input
+      type="time"
+      aria-label="End time"
+      [value]="parameters().endTime"
+      (change)="change('endTime', inputValue($event))"
+    />
+  }
+  @if (view() === 'utilization') {
+    <label class="filter">
+      <span class="filter-label">Plot</span>
+      <select
+        [value]="chartSettings().percentage ? 'percentage' : 'value'"
+        (change)="selectUtilizationPlot(inputValue($event))"
+      >
+        <option value="value">Value</option>
+        <option value="percentage">Percentage</option>
+      </select>
+    </label>
+  }
+  @if (view() !== 'utilization' && reportInfo().granularities) {
+    <label class="filter"
+      ><span class="filter-label">Period</span
+      ><select
+        [value]="parameters().granularity"
+        (change)="changeSelect('granularity', inputValue($event))"
+      >
+        @for (period of reportInfo().granularities; track period) {
+          <option [value]="period">{{ period === 'qtr' ? 'Quarter' : period }}</option>
+        }
+      </select></label
+    >
+  }
+  @if (
+    reportInfo().workingDays &&
+    (view() !== 'utilization' || parameters().granularity === 'date' || scatter())
+  ) {
+    <app-check-filter
+      label="Working Days"
+      [checked]="parameters().workingDays"
+      (toggled)="change('workingDays', !parameters().workingDays)"
+    />
+  }
+  @if (reportInfo().hours) {
+    @if (view() === 'month' || view() === 'hours' || view() === 'longDuration') {
+      <label class="filter"
+        ><span class="filter-label">Hours</span
+        ><input
+          type="number"
+          min="0.01"
+          step="0.25"
+          [value]="parameters().workingHours"
+          (change)="change('workingHours', +inputValue($event))"
+      /></label>
+    }
+    @if (view() === 'assetInfo' || view() === 'qos' || view() === 'utilizationHours') {
+      <app-check-filter
+        label="Business hours"
+        [checked]="parameters().businessHours"
+        (toggled)="change('businessHours', !parameters().businessHours)"
+      />
+    }
+  }
+  @if (view() === 'checkoutUser') {
+    <select
+      aria-label="Checkout mode"
+      [value]="parameters().checkoutView"
+      (change)="changeSelect('checkoutView', inputValue($event))"
+    >
+      <option value="date">Date</option>
+      <option value="time">Date and Time</option>
+    </select>
+  }
+  @if (view() === 'usage') {
+    <select
+      aria-label="Usage view"
+      [value]="parameters().usageView"
+      (change)="changeSelect('usageView', inputValue($event))"
+    >
+      <option value="summary">Summary</option>
+      <option value="daywise">Daywise Summary</option>
+      <option value="session">Daywise Session</option>
+      <option value="matrix">Matrix</option>
+    </select>
+    @if (selectedUser()) {
+      <button type="button" class="action" (click)="selectedUser.set('')">
+        Clear user: {{ selectedUser() }}
+      </button>
+    }
+  }
+  @if (view() === 'usage' || view() === 'utilizationHours') {
+    <select
+      aria-label="Group usage by"
+      [value]="groupField()"
+      (change)="groupField.set(inputValue($event))"
+    >
+      <option value="">Users</option>
+      <option value="divn">{{ settings().divisionLabel }}</option>
+      <option value="dept">{{ settings().departmentLabel }}</option>
+      <option value="g_name">Group</option>
+      <option value="wksn">Computer</option>
+    </select>
+  }
+  @if (view() === 'utilizationHours' && parameters().granularity === 'month') {
+    <app-check-filter
+      label="New calculation"
+      [checked]="parameters().newCalculation"
+      (toggled)="change('newCalculation', !parameters().newCalculation)"
+    />
+  }
+  @if (view() === 'history' || view() === 'heatmap' || view() === 'qos') {
+    <span class="report-selection">
+      {{ reportInfo().title }}, {{ reportSelection() }}, {{ formatDate(parameters().start) }} to
+      {{ formatDate(parameters().end) }}.
+      {{ scope() === 'group' ? 'Reserved' : 'Last Issued' }}
+      {{ formatNumber(scope() === 'group' ? row().qty_r : row().l_qty_i) }}
+    </span>
+  } @else {
+    <span class="toolbar-trailing row-count"
+      >Rows: {{ view() === 'utilization' ? utilizationRows().length : gridRows().length }}</span
+    >
+  }
+  @if (view() === 'utilization' && !scatter()) {
+    <button
+      type="button"
+      class="action"
+      (click)="setLayout(layout() === 'chart' ? 'split' : 'chart')"
+    >
+      {{ layout() === 'chart' ? 'Show Grid' : 'Hide Grid' }}
+    </button>
+  } @else if (
+    reportInfo().chart &&
+    !scatter() &&
+    view() !== 'heatmap' &&
+    view() !== 'history' &&
+    view() !== 'qos'
+  ) {
+    <select aria-label="Report layout" [value]="layout()" (change)="setLayout(inputValue($event))">
+      <option value="split">Grid and Chart</option>
+      <option value="chart">Chart</option>
+      <option value="grid">Grid</option>
+    </select>
+  }
+</div>
+@if (view() === 'history') {
+  <app-history-controls
+    [data]="extraData"
+    [reduction]="parameters().reduction"
+    [percentile]="chartSettings().percentile"
+    [historyLevelCount]="historyLevelCount()"
+    (reductionChange)="change('reduction', $event)"
+    (percentileChange)="changeChart('percentile', $event)"
+    (retry)="refresh(true)"
+  />
+}
+@if (view() === 'qos') {
+  <app-qos-controls
+    [data]="mainData"
+    [usageData]="extraData"
+    [parameters]="parameters()"
+    [chartSettings]="chartSettings()"
+    [qosNeedsReduction]="qosNeedsReduction()"
+    (reductionChange)="setQosReduction($event)"
+    (percentileChange)="changeChart('percentile', $event)"
+    (workingHoursChange)="change('workingHours', $event)"
+    (categoryChange)="change('category', $event)"
+    (retry)="refresh(true)"
+  />
+}
+@if (
+  reportInfo().chart && view() !== 'heatmap' && view() !== 'utilization' && !qosNeedsReduction()
+) {
+  <div class="analysis-controls" role="group" aria-label="Chart controls">
+    @if (view() !== 'history' && view() !== 'qos') {
+      <app-check-filter
+        label="Percentage"
+        [checked]="chartSettings().percentage"
+        (toggled)="changeChart('percentage', !chartSettings().percentage)"
+      />
+    }
+    <app-check-filter
+      label="Labels"
+      [checked]="chartSettings().labels"
+      (toggled)="changeChart('labels', !chartSettings().labels)"
+    />
+    <app-check-filter
+      label="Allow overlap"
+      [checked]="chartSettings().overlap"
+      (toggled)="changeChart('overlap', !chartSettings().overlap)"
+    />
+  </div>
+}
+@if (view() === 'utilizationHours') {
+  <div class="detail-statistics">
+    <button type="button" class="action" (click)="selectedRow.set({ allUsers: true })">
+      Distinct users: {{ usageStats().users }}
+    </button>
+    · Available hours: {{ usageStats().available.toFixed(2) }} · Used hours:
+    {{ usageStats().used.toFixed(2) }} · Utilization: {{ usageStats().percentage.toFixed(2) }}%
+  </div>
+}
+@if (mainData.error() && view() !== 'heatmap' && view() !== 'history' && view() !== 'qos') {
+  <div class="report-error" role="alert">
+    {{ mainData.error() }} <button type="button" class="action" (click)="refresh()">Retry</button>
+  </div>
+}
+@if (view() === 'heatmap') {
+  <app-heatmap-controls
+    [colors]="settings().heatmapColors"
+    [metric]="chartSettings().heatmapMetric"
+    (metricChange)="changeChart('heatmapMetric', $event)"
+    [used]="chartSettings().showUsed"
+    (usedChange)="changeChart('showUsed', $event)"
+    [issued]="chartSettings().showIssued"
+    (issuedChange)="changeChart('showIssued', $event)"
+    [hidden]="chartSettings().hiddenBands ?? []"
+    (hiddenChange)="changeChart('hiddenBands', $event)"
+    [sortInHeader]="true"
+    [capacityLabel]="scope() === 'group' ? 'Reserved' : 'Issued'"
+  />
+}
+<div
+  class="detail-content"
+  [class.heatmap-content]="view() === 'heatmap'"
+  [class.utilization-content]="view() === 'utilization'"
+  [class.split]="layout() === 'split' && reportInfo().chart"
+>
+  @if (layout() !== 'chart' || !reportInfo().chart || (view() === 'utilization' && !scatter())) {
+    <app-data-grid
+      [hidden]="layout() === 'chart' && reportInfo().chart"
+      [rows]="gridRows()"
+      [columns]="columns()"
+      [search]="searchText()"
+      [loading]="mainData.loading()"
+      [emptyText]="mainData.error() || 'No data to show.'"
+      [trackDisplayedRows]="view() === 'utilization'"
+      (displayedRows)="setUtilizationRows($event)"
+      (filtersCleared)="searchText.set('')"
+      (rowSelected)="selectRow($event)"
+    />
+  }
+  @if (layout() !== 'grid' && reportInfo().chart && !qosNeedsReduction()) {
+    @if (view() === 'utilization') {
+      <div class="utilization-chart">
+        <aside class="utilization-legend" aria-label="Utilization series">
+          @for (item of seriesControls(); track item.id) {
+            @if (item.id === 'DP' || item.id === 'WP') {
+              <strong>
+                Non Zero {{ item.id === 'DP' ? 'Day' : 'Work' }} Value:
+                {{ item.id === 'DP' ? utilizationStats().day : utilizationStats().work }}
+              </strong>
+            }
+            <div class="utilization-metric" [title]="item.title">
+              <app-check-filter
+                [label]="item.text"
+                [dotColor]="item.color"
+                [checked]="chartSettings().visible.includes(item.id)"
+                (toggled)="toggleSeries(item.id)"
+              />
+              @if (item.id !== 'ISSUED' && item.id !== 'USER') {
+                <span aria-hidden="true">↑</span>
+              }
+            </div>
+          }
+          <div class="utilization-options">
+            <app-check-filter
+              label="Labels"
+              [checked]="chartSettings().labels"
+              (toggled)="changeChart('labels', !chartSettings().labels)"
+            />
+            <app-check-filter
+              label="Allow overlap"
+              [checked]="chartSettings().overlap"
+              (toggled)="changeChart('overlap', !chartSettings().overlap)"
+            />
+          </div>
+          @if (scatter() && extraData.error()) {
+            <button type="button" class="action" (click)="refresh(true)">Retry statistics</button>
+          }
+        </aside>
+        <app-report-chart
+          [source]="chartData()"
+          [options]="chartOptions()"
+          [label]="scatter() ? 'Scatter' : 'Utilization'"
+          (retry)="refresh()"
+        />
+      </div>
+    } @else if (view() === 'heatmap') {
+      <app-report-chart
+        [source]="heatmapSource"
+        [options]="chartOptions()"
+        label="Heatmap"
+        [dateDescending]="chartSettings().dateDescending"
+        (dateOrderChange)="changeChart('dateDescending', $event)"
+        (retry)="refresh()"
+      />
+    } @else if (view() === 'qos') {
+      <app-report-chart
+        [source]="mainData"
+        [options]="qosOptions()"
+        [matchSeries]="true"
+        label="QOS"
+        (retry)="refresh()"
+      />
+    } @else {
+      <app-report-chart
+        [source]="chartData()"
+        [options]="chartOptions()"
+        [label]="reportInfo().title"
+        (retry)="refresh(view() === 'utilizationHours')"
+      />
+    }
+  }
+</div>
+@if (view() === 'utilization' && !scatter()) {
+  <dialog
+    #comparisonDialog
+    class="utilization-comparison"
+    aria-label="Daily utilization comparison"
+    (close)="comparisonDate.set('')"
+  >
+    <div class="report-toolbar">
+      <label class="filter">
+        <span class="filter-label">Date</span>
+        <input
+          type="date"
+          [value]="comparisonDate()"
+          (change)="comparisonDate.set(inputValue($event))"
+        />
+      </label>
+      <label class="filter">
+        <span class="filter-label">Days</span>
+        <input
+          type="number"
+          min="1"
+          max="10"
+          [value]="comparisonDays()"
+          (change)="changeComparisonDays(inputValue($event))"
+        />
+      </label>
+      <button type="button" class="action" (click)="comparisonData.refresh()">Refresh</button>
+      <form method="dialog" class="toolbar-trailing"><button class="action">Close</button></form>
+    </div>
+    @if (comparisonDate()) {
+      <app-report-chart
+        [source]="comparisonData"
+        [options]="comparisonChart()"
+        label="Daily utilization comparison"
+        (retry)="comparisonData.refresh()"
+      />
+    }
+  </dialog>
+}
+@if (view() === 'debugData' && selectedRow()) {
+  <section class="detail-secondary" aria-label="Session details">
+    <header>
+      Session details
+      <button type="button" class="action" (click)="selectedRow.set(null)">Close</button>
+    </header>
+    @if (extraData.error()) {
+      <div role="alert">
+        {{ extraData.error() }}
+        <button type="button" class="action" (click)="refresh(true)">Retry</button>
+      </div>
+    }
+    <app-data-grid
+      [rows]="extraData.rows()"
+      [columns]="extraColumns()"
+      [loading]="extraData.loading()"
+      [emptyText]="extraData.error()"
+    />
+  </section>
+}
+@if (selectedRow() && (groupField() || selectedRow()!['allUsers'])) {
+  <section class="detail-secondary" aria-label="Selected group users">
+    <header>
+      Group users
+      <button type="button" class="action" (click)="selectedRow.set(null)">Close</button>
+    </header>
+    <app-data-grid [rows]="selectedRows()" [columns]="selectedColumns()" />
+  </section>
+}

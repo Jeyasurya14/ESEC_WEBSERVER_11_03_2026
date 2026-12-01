@@ -223,6 +223,11 @@
   overflow-wrap: anywhere;
 }
 
+.pending-label {
+  color: #64748b;
+  font-size: 10px;
+}
+
 .close-btn,
 .action-chip {
   &:focus-visible {

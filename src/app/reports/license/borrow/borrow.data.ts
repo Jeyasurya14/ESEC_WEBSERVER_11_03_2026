@@ -24,7 +24,6 @@ export function borrowCall(userId: string, range: ReportRange, featureGroup: str
   return rangeCall('esms_m.r_borrow_grid', range, [userId], [featureGroupParam(featureGroup)]);
 }
 
-/** The company app's user demographics columns (region, country, ...) are left out, as elsewhere. */
 export function borrowColumns(): Column<BorrowRow>[] {
   return [
     rowNumberColumn(),

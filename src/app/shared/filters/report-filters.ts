@@ -3,15 +3,15 @@ import {
   StoredPreferences,
   UserPreferencesService,
 } from '../../core/preferences/user-preferences.service';
-import { readColumnVisibility } from '../grid/column-visibility';
-import { ReportSettings, ReportSettingsService } from '../report-settings.service';
+import { readColumnVisibility, REPORT_COLUMN_VISIBILITY_DEFAULTS } from '../grid/column-visibility';
+import { ReportSettings, ReportSettingsService } from '../report-state/report-settings.service';
 import { UsageOption, toUsageOption } from './option-filter';
 import { ReportRange, formatRange, parseRange } from './range-filter';
 import { ServerStatus } from './server-status-filter';
 import { ALL_BANDS, UsageBand } from './usage-band-filter';
 import { isRecord } from '../../core/utils/data';
 import { BrowserStorage } from '../../core/storage/browser-storage.service';
-import { reportParameter, restoreReportDefaults } from '../status-bar/report-controls';
+import { reportParameter, restoreReportDefaults } from '../report-state/report-controls';
 
 const DEFAULT_SERVER_STATUS: Readonly<ServerStatus> = { active: true, inactive: false };
 
@@ -20,6 +20,7 @@ export class ReportFilters {
   private readonly settingsService = inject(ReportSettingsService);
   private readonly preferenceService = inject(UserPreferencesService);
   private readonly storage = inject(BrowserStorage);
+  private readonly columnVisibilityDefaults = inject(REPORT_COLUMN_VISIBILITY_DEFAULTS);
 
   readonly settings = signal<ReportSettings | null>(null);
   readonly error = signal('');
@@ -30,9 +31,10 @@ export class ReportFilters {
   readonly bands = signal<UsageBand[]>([...ALL_BANDS]);
   readonly serverStatus = signal<ServerStatus>({ ...DEFAULT_SERVER_STATUS });
   readonly notExpired = signal(true);
+  readonly configurations = signal<readonly string[] | null>(null);
 
   readonly search = signal('');
-  readonly hiddenColumns = signal<Record<string, boolean>>(readColumnVisibility(undefined));
+  readonly hiddenColumns = signal(readColumnVisibility(undefined, this.columnVisibilityDefaults));
 
   private lastSavedSnapshot = '';
 
@@ -76,6 +78,11 @@ export class ReportFilters {
     }
   }
 
+  selectConfigurations(names: readonly string[] | null): void {
+    this.configurations.set(names);
+    void this.preferenceService.save({ config: names?.join(',') ?? '' });
+  }
+
   private restore(savedPreferences: StoredPreferences, settings: ReportSettings): void {
     this.range.set(
       parseRange(preferenceText(savedPreferences['range_main']) || settings.defaultRange),
@@ -89,7 +96,11 @@ export class ReportFilters {
     this.bands.set(bandsFrom(savedPreferences['lmh_check']));
     this.serverStatus.set(serverStatusFrom(savedPreferences['act_inact']));
     this.notExpired.set(savedPreferences['not_expired'] !== 'N');
-    this.hiddenColumns.set(readColumnVisibility(savedPreferences['my_columns']));
+    const configurations = preferenceText(savedPreferences['config']).split(',').filter(Boolean);
+    this.configurations.set(configurations.length ? configurations : null);
+    this.hiddenColumns.set(
+      readColumnVisibility(savedPreferences['my_columns'], this.columnVisibilityDefaults),
+    );
   }
 
   private toSavedPreferences(): StoredPreferences {

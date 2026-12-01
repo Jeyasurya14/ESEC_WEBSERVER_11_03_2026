@@ -4,15 +4,24 @@ import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeComponent } from './home.component';
 import { LoginService } from '../../core/auth/login.service';
+import { of } from 'rxjs';
+import { ApiService } from '../../core/api/api.service';
+import { BrowserStorage, StorageKey } from '../../core/storage/browser-storage.service';
+import { ReportSettingsService } from '../../shared/report-state/report-settings.service';
+import { LicenseSummary } from '../../reports/license/bottom-reports/summary/license-summary';
 
 // Test-only view data. Runtime authentication and permissions are unchanged.
 describe('reference header and sidebar UI', () => {
   const menus = [
     { mainMenuName: 'DASHBOARD', subMenuName: 'Configuration' },
     { mainMenuName: 'DASHBOARD', subMenuName: 'Department' },
+    { mainMenuName: 'LICENSE', subMenuName: 'Denial' },
+    { mainMenuName: 'LICENSE', subMenuName: 'QoS' },
     { mainMenuName: 'LICENSE MANAGER', subMenuName: 'Vendor' },
+    { mainMenuName: 'LICENSE MANAGER', subMenuName: 'Feature View' },
     { mainMenuName: 'SOFTWARE', subMenuName: 'Actcad' },
     { mainMenuName: 'CUSTOM LICENSE', subMenuName: 'Software' },
+    { mainMenuName: 'PLANNER PORTAL', subMenuName: 'Recharge' },
   ];
   let signOut: ReturnType<typeof vi.fn>;
 
@@ -49,6 +58,59 @@ describe('reference header and sidebar UI', () => {
     button.click();
   }
 
+  it('shares report settings within a workspace and loads fresh defaults for a new workspace', async () => {
+    const query = vi.fn(() =>
+      of({
+        status: 'PASS',
+        message: [
+          { _DESC: 'HOUR_START_USAGE', _VALUE: '10:00' },
+          { _DESC: 'HOUR_END_USAGE', _VALUE: '17:00' },
+        ],
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [{ provide: ApiService, useValue: { getSetting: () => '', query } }],
+    });
+    const storage = TestBed.inject(BrowserStorage);
+    const firstHome = createHome();
+    const firstSettings = firstHome.debugElement.injector.get(ReportSettingsService);
+    await Promise.all([firstSettings.load(), firstSettings.load()]);
+    expect(query).toHaveBeenCalledOnce();
+
+    firstHome.destroy();
+    storage.remove(StorageKey.workingHourStart);
+    try {
+      const nextHome = createHome();
+      await nextHome.debugElement.injector.get(ReportSettingsService).load();
+      expect(query).toHaveBeenCalledTimes(2);
+      expect(storage.get(StorageKey.workingHourStart)).toBe('10:00');
+    } finally {
+      storage.clearOnSignOut();
+    }
+  });
+
+  it('does not save settings when the workspace closes before a received reply is applied', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ApiService,
+          useValue: {
+            getSetting: () => '',
+            query: () => of({ status: 'PASS', message: [] }),
+          },
+        },
+      ],
+    });
+    const storage = TestBed.inject(BrowserStorage);
+    const storeSetting = vi.spyOn(storage, 'set');
+    const home = createHome();
+    const result = home.debugElement.injector.get(ReportSettingsService).load();
+    home.destroy();
+
+    await expect(result).rejects.toThrow('The report workspace was closed.');
+    expect(storeSetting).not.toHaveBeenCalled();
+  });
+
   it('renders the supplied header title, logo, avatar and module rail', () => {
     const fixture = createHome();
     const element: HTMLElement = fixture.nativeElement;
@@ -66,6 +128,18 @@ describe('reference header and sidebar UI', () => {
   });
 
   it('opens, filters and selects only the permitted screens in a module', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ApiService,
+          useValue: {
+            getSetting: () => '',
+            query: () => of({ status: 'PASS', message: [{ divn: 'Engineering', dept: 'Design' }] }),
+            call: () => of({ status: 'PASS', message: [] }),
+          },
+        },
+      ],
+    });
     const fixture = createHome();
     const element: HTMLElement = fixture.nativeElement;
     click(element, 'button[aria-label="DASHBOARD"]');
@@ -76,12 +150,18 @@ describe('reference header and sidebar UI', () => {
     fixture.detectChanges();
     expect(element.querySelectorAll('.action-chip')).toHaveLength(1);
     click(element, '.action-chip');
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.selectedMenu()?.subMenuName).toBe('Department');
-    expect(element.querySelector('#sidebar-panel')).toBeNull();
-    expect(element.querySelector('main h1')?.textContent).toContain('Department');
-  });
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(fixture.componentInstance.selectedMenu()?.subMenuName).toBe('Department');
+        expect(element.querySelector('#sidebar-panel')).toBeNull();
+        expect(element.querySelector('app-dashboard-license select')?.textContent ?? '').toContain(
+          'Design',
+        );
+      },
+      { timeout: 10000 },
+    );
+  }, 20000);
 
   it('shows an empty filter state and clears it when a module is reopened', () => {
     const fixture = createHome();
@@ -99,6 +179,65 @@ describe('reference header and sidebar UI', () => {
     fixture.detectChanges();
     expect(instance(element.querySelector('.filter-input'), HTMLInputElement).value).toBe('');
   });
+
+  it('opens the selected Configuration detail from an aggregate cell', async () => {
+    const call = vi.fn((sql: string) =>
+      of({
+        status: 'PASS',
+        message: sql.includes('r_configuration_dashboard_detail(')
+          ? [{ config: 'Engineering Tools', qty_i: 12, l_qty_i: 10, p_dp: 50, p_wp: 30 }]
+          : [],
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ApiService,
+          useValue: {
+            getSetting: () => '',
+            query: () => of({ status: 'PASS', message: [] }),
+            call,
+          },
+        },
+      ],
+    });
+    TestBed.overrideComponent(LicenseSummary, {
+      set: { imports: [], template: '<h1>{{ title() }}</h1>' },
+    });
+    const fixture = createHome();
+    const element: HTMLElement = fixture.nativeElement;
+    click(element, 'button[aria-label="DASHBOARD"]');
+    fixture.detectChanges();
+    click(element, '.action-chip');
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        const grid = element.querySelector('app-dashboard-license app-data-grid');
+        expect(call).toHaveBeenCalledWith("call esms_m.r_configuration_dashboard_detail('30');");
+        expect(
+          grid?.querySelector('.ag-header-cell[col-id="config"]')?.textContent ?? '',
+        ).toContain('Configuration');
+        expect(grid?.querySelector('.ag-cell[col-id="config"]')?.textContent ?? '').toContain(
+          'Engineering Tools',
+        );
+      },
+      { timeout: 4000 },
+    );
+    click(element, 'app-dashboard-license .ag-cell[col-id="config"]');
+    // AG Grid delivers column click callbacks asynchronously outside Angular.
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(element.querySelector('app-license-summary h1')?.textContent ?? '').toContain(
+          'Engineering Tools',
+        );
+        expect(call).toHaveBeenCalledWith(
+          "call esms_m.r_configuration_dashboard_chart_30('Engineering Tools');",
+        );
+      },
+      { timeout: 10000 },
+    );
+  }, 20000);
 
   it('closes on Escape and returns focus to the module button', () => {
     const fixture = createHome();
@@ -166,10 +305,10 @@ describe('reference header and sidebar UI', () => {
       instance(element.querySelector('.menu-textitem[aria-label="Vendor"]'), HTMLButtonElement)
         .disabled,
     ).toBe(false);
+    expect(element.querySelector('.menu-textitem[aria-label="Bentley"]')).toBeNull();
     expect(
-      instance(element.querySelector('.menu-textitem[aria-label="Bentley"]'), HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
+      element.querySelector('.menu-textitem[aria-label="Feature View"]')?.textContent?.trim(),
+    ).toBe('FV');
     click(element, '.menu-textitem[aria-label="Vendor"]');
     await fixture.whenStable();
     expect(fixture.componentInstance.selectedMenu()?.subMenuName).toBe('Vendor');
@@ -190,6 +329,73 @@ describe('reference header and sidebar UI', () => {
     fixture.detectChanges();
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(element.querySelector('#sidebar-panel')).toBeNull();
+  });
+
+  it('shows only available permitted reports in the searchable ESEC Menu', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ApiService,
+          useValue: {
+            getSetting: () => '',
+            query: () => of({ status: 'PASS', message: [] }),
+            call: () => of({ status: 'PASS', message: [] }),
+          },
+        },
+      ],
+    });
+    const fixture = createHome();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.menu-item[aria-label="LICENSE"]')).toBeNull();
+    click(element, '.header-directory');
+    click(element, '.header-directory');
+    fixture.detectChanges();
+    const directory = instance(element.querySelector('app-report-directory'), HTMLElement);
+    expect(element.querySelectorAll('app-report-directory')).toHaveLength(1);
+    expect(directory.textContent).toContain('Denial');
+    expect(directory.textContent).not.toContain('PLANNER PORTAL');
+    expect(directory.textContent).not.toContain('QoS');
+    expect(directory.textContent).not.toContain('ADMIN');
+
+    const modulePicker = instance(directory.querySelector('select'), HTMLSelectElement);
+    modulePicker.value = 'DASHBOARD';
+    modulePicker.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+    expect(
+      directory.querySelector('.directory-modules [aria-pressed="true"]')?.textContent?.trim(),
+    ).toBe('DASHBOARD');
+    expect(directory.querySelector('.directory-group h2')?.textContent).toBe('DASHBOARD');
+
+    const filter = instance(directory.querySelector('input[type="search"]'), HTMLInputElement);
+    filter.value = 'denial';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(directory.querySelector('[role="status"]')?.textContent).toBe('No matching reports.');
+    click(directory, '.directory-empty button');
+    fixture.detectChanges();
+    expect(filter.value).toBe('');
+    expect(modulePicker.value).toBe('');
+
+    filter.value = 'qos';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(directory.querySelector('[role="status"]')?.textContent).toBe('No matching reports.');
+
+    filter.value = 'denial';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(directory.querySelectorAll('.directory-group')).toHaveLength(1);
+    click(directory, '.directory-group button');
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(fixture.componentInstance.selectedMenu()).toEqual({
+          mainMenuName: 'LICENSE',
+          subMenuName: 'Denial',
+        });
+      },
+      { timeout: 10000 },
+    );
   });
 
   it('closes the panel when clicking outside the sidebar', () => {

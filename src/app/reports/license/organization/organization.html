@@ -18,8 +18,10 @@
       @if (filters.settings(); as limits) {
         <app-usage-band-filter [(selected)]="filters.bands" [limits]="limits" />
       }
-      <app-server-status-filter [(status)]="filters.serverStatus" />
-      <app-expiry-filter [(notExpired)]="filters.notExpired" />
+      @if (!parentDivision()) {
+        <app-server-status-filter [(status)]="filters.serverStatus" />
+        <app-expiry-filter [(notExpired)]="filters.notExpired" />
+      }
     </div>
   </div>
 

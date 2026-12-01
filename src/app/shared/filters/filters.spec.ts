@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, parseDate } from '../dates';
+import { formatDate, formatDateTime, parseDate } from '../utils/dates';
 import { isNotExpired } from './expiry-filter';
 import { featureGroupParam } from './feature-group-filter';
 import { percentField, toUsageOption } from './option-filter';

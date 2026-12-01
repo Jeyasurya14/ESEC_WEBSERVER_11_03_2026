@@ -15,16 +15,16 @@ import { apiRequest } from '../../../core/api/api-request';
 import { ApiService, sqlString } from '../../../core/api/api.service';
 import { UserMenu } from '../../../core/models';
 import { toggled } from '../../../core/utils/data';
-import { inputValue } from '../../../shared/input-value';
-import { Dropdown, DropdownOption } from '../../../shared/dropdown/dropdown';
+import { inputValue } from '../../../shared/utils/input-value';
+import { Dropdown, DropdownOption } from '../../../shared/filters/dropdown';
 import { FeatureGroupsService } from '../../../shared/filters/feature-group-filter';
 import { SearchFilter } from '../../../shared/filters/search-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
+import { ReportData } from '../../../shared/report-state/report-data';
 import { TabService } from '../../../features/tabs/tab.service';
 import { CustomReport } from '../custom-report/custom-report';
 import { CustomReportView, ReportFeature } from '../custom-report/custom-report.data';
-import { registerLicenseRefresh } from '../report-helpers';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
 import {
   FeatureRow,
   addFeatureCall,
@@ -171,7 +171,7 @@ export class FeatureGroups implements OnInit {
       const userId = this.reportData.userId();
       return userId ? { kind: 'load', sql: allFeaturesCall(userId) } : undefined;
     });
-    registerLicenseRefresh(this.reportData, () => {
+    registerReportRefresh(this.reportData, () => {
       this.reportData.refresh();
       this.groupSelection.reload();
     });

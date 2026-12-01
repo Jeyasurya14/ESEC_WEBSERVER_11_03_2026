@@ -1,5 +1,5 @@
 import { sqlString } from '../../../core/api/api.service';
-import { formatSqlDate } from '../../../shared/dates';
+import { formatSqlDate } from '../../../shared/utils/dates';
 import {
   Column,
   columnGroup,
@@ -26,15 +26,6 @@ export interface LicenseAgentRow {
   work_percent: number;
   total: number;
   total_percent: number;
-}
-
-/** The company app's default period for this report: the last 30 days, today included. */
-export const DEFAULT_PERIOD_DAYS = 30;
-
-export function defaultPeriod(today: Date): { startDate: Date; endDate: Date } {
-  const startDate = new Date(today);
-  startDate.setDate(startDate.getDate() - (DEFAULT_PERIOD_DAYS - 1));
-  return { startDate, endDate: today };
 }
 
 export function licenseAgentCall(

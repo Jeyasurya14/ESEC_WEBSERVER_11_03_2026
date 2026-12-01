@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HighchartsChartComponent } from 'highcharts-angular';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HEATMAP_COLORS } from '../report-settings.service';
+import { DEFAULT_HEATMAP_COLORS } from '../report-state/report-settings.service';
 import { provideHighchartsCharts } from './highcharts.config';
-import { heatmapChartOptions } from './heatmap-options';
+import { heatmapChartOptions } from '../heatmap/heatmap-options';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

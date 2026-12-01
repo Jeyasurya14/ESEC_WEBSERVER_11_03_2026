@@ -1,4 +1,4 @@
-import { inputValue } from '../../../shared/input-value';
+import { inputValue } from '../../../shared/utils/input-value';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,21 +9,17 @@ import {
   signal,
 } from '@angular/core';
 import { UserMenu } from '../../../core/models';
-import { Dropdown } from '../../../shared/dropdown/dropdown';
+import { Dropdown } from '../../../shared/filters/dropdown';
 import { CheckFilter } from '../../../shared/filters/check-filter';
 import { FeatureGroupFilter } from '../../../shared/filters/feature-group-filter';
 import { ReportFilters } from '../../../shared/filters/report-filters';
 import { SearchFilter } from '../../../shared/filters/search-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
-import {
-  LicenseRecord,
-  isoDate,
-  recordColumns,
-  registerLicenseRefresh,
-  validPeriod,
-} from '../report-helpers';
-import { SoftwareListService } from '../software-list.service';
+import { ReportData } from '../../../shared/report-state/report-data';
+import { formatSqlDate } from '../../../shared/utils/dates';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
+import { LicenseRecord, recordColumns, validPeriod } from '../shared/report-helpers';
+import { SoftwareListService } from './software-list.service';
 import {
   MatrixGroup,
   USAGE_VIEWS,
@@ -37,7 +33,7 @@ import {
   selector: 'app-license-usage',
   imports: [DataGrid, Dropdown, CheckFilter, FeatureGroupFilter, SearchFilter],
   templateUrl: './usage.html',
-  styleUrl: '../license-controls.scss',
+  styleUrl: '../shared/license-controls.scss',
   host: { class: 'report-page report-fill' },
   providers: [ReportData, ReportFilters],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,8 +47,8 @@ export class Usage implements OnInit {
   private readonly softwareList = inject(SoftwareListService);
   readonly softwareOptions = signal<string[]>([]);
   readonly selectedSoftwareNames = signal<string[]>([]);
-  readonly startDate = signal(isoDate(new Date(new Date().getFullYear(), 0, 1)));
-  readonly endDate = signal(isoDate(new Date()));
+  readonly startDate = signal(formatSqlDate(new Date(new Date().getFullYear(), 0, 1)));
+  readonly endDate = signal(formatSqlDate(new Date()));
   readonly workingDaysOnly = signal(true);
   readonly usageView = signal<UsageView>('Summary');
   readonly usageViews = USAGE_VIEWS;
@@ -104,7 +100,7 @@ export class Usage implements OnInit {
         transform: (rows) => prepareUsage(rows, settings.workingHoursPerDay),
       };
     });
-    registerLicenseRefresh(this.reportData, () => this.refresh());
+    registerReportRefresh(this.reportData, () => this.refresh());
   }
   ngOnInit(): void {
     void this.filters.start().then((settingsLoaded) => {

@@ -1,0 +1,17 @@
+.debug-data-layout {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+
+  &.with-records {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+app-license-debug-records {
+  min-width: 0;
+  border-inline-end: 1px solid #d6e0ee;
+}

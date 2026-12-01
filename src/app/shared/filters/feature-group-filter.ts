@@ -14,7 +14,7 @@ import {
 import { ApiService, sqlString } from '../../core/api/api.service';
 import { LoginService } from '../../core/auth/login.service';
 import { BrowserStorage, StorageKey } from '../../core/storage/browser-storage.service';
-import { Dropdown, DropdownOption } from '../dropdown/dropdown';
+import { Dropdown, DropdownOption } from './dropdown';
 
 const BUILT_IN_GROUPS = ['All Feature', 'Primary Feature'];
 

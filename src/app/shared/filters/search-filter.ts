@@ -1,4 +1,4 @@
-import { inputValue } from '../input-value';
+import { inputValue } from '../utils/input-value';
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 @Component({

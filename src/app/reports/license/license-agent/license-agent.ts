@@ -12,19 +12,18 @@ import {
 import { UserMenu } from '../../../core/models';
 
 import { ApiService } from '../../../core/api/api.service';
-import { Dropdown } from '../../../shared/dropdown/dropdown';
-import { registerLicenseRefresh } from '../report-helpers';
-import { formatDate } from '../../../shared/dates';
+import { Dropdown } from '../../../shared/filters/dropdown';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
+import { formatDate } from '../../../shared/utils/dates';
 import { SearchFilter } from '../../../shared/filters/search-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
-import { ReportSettings, ReportSettingsService } from '../../../shared/report-settings.service';
+import { ReportData } from '../../../shared/report-state/report-data';
 import {
-  LicenseAgentRow,
-  defaultPeriod,
-  licenseAgentCall,
-  licenseAgentColumns,
-} from './license-agent.data';
+  ReportSettings,
+  ReportSettingsService,
+} from '../../../shared/report-state/report-settings.service';
+import { defaultLicensePeriod } from '../shared/report-helpers';
+import { LicenseAgentRow, licenseAgentCall, licenseAgentColumns } from './license-agent.data';
 
 /**
  * License / License and Agent Combined - license hours used per computer, for one software.
@@ -55,7 +54,7 @@ export class LicenseAgent implements OnInit {
   readonly searchText = signal('');
   readonly rowCount = signal('');
 
-  readonly selectedPeriod = defaultPeriod(new Date());
+  readonly selectedPeriod = defaultLicensePeriod(new Date());
   readonly periodLabel = `${formatDate(this.selectedPeriod.startDate)} To ${formatDate(this.selectedPeriod.endDate)}`;
 
   readonly columns = computed(() => {
@@ -75,7 +74,7 @@ export class LicenseAgent implements OnInit {
         sql: licenseAgentCall(softwareName, startDate, endDate, settings.workingHoursPerDay),
       };
     });
-    registerLicenseRefresh(this.reportData, () => this.refresh());
+    registerReportRefresh(this.reportData, () => this.refresh());
   }
 
   ngOnInit(): void {

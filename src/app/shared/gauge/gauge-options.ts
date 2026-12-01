@@ -1,19 +1,20 @@
 import type { Options } from 'highcharts';
-import { BandLimits, bandColor, bandOf } from '../filters/usage-band-filter';
+import { ALL_BANDS, BandLimits, bandColor, bandOf } from '../filters/usage-band-filter';
 
 const PANE_START_ANGLE = -120;
 const PANE_END_ANGLE = 120;
-const BAND_THICKNESS = 10;
+const SCALE_LINE_WIDTH = 2;
 
 /**
- * Highcharts' own "gauge" chart (https://www.highcharts.com/demo/highcharts/gauge-speedometer):
- * a dial over the report's low/medium/high band limits, needled to the given usage percentage.
- * The numeric readout is drawn in HTML over the chart (see `gauge.ts`) rather than as a Highcharts
- * data label, so it keeps lining up with the dial regardless of theme or container size.
+ * The scale arc and labels use the report's usage band colors.
+ * The numeric readout in `gauge.ts` sits below the needle's full sweep.
  */
 export function gaugeChartOptions(percent: number, limits: BandLimits): Options {
   const clampedPercent = Math.min(Math.max(Number.isFinite(percent) ? percent : 0, 0), 100);
   const needleColor = bandColor(bandOf(clampedPercent, limits), limits);
+  const lowEnd = Math.min(Math.max(limits.lowBelow || 0, 0), 100);
+  const mediumEnd = Math.min(Math.max(limits.highFrom || 0, lowEnd), 100);
+  const bandEdges = [0, lowEnd, mediumEnd, 100];
 
   return {
     chart: {
@@ -34,39 +35,40 @@ export function gaugeChartOptions(percent: number, limits: BandLimits): Options 
       startAngle: PANE_START_ANGLE,
       endAngle: PANE_END_ANGLE,
       background: { backgroundColor: '#ffffff', borderWidth: 0 },
-      center: ['50%', '63%'],
-      size: '108%',
+      center: ['50%', '55%'],
+      size: '94%',
     },
     yAxis: {
       min: 0,
       max: 100,
-      lineWidth: 0,
+      offset: 0,
+      lineWidth: SCALE_LINE_WIDTH,
+      lineColor: 'transparent',
       gridLineWidth: 0,
       minorGridLineWidth: 0,
       tickInterval: 20,
-      tickColor: '#cfd8e3',
-      tickLength: 4,
-      labels: { distance: -18, style: { fontSize: '8px', color: '#8793a5' } },
-      plotBands: [
-        {
-          from: 0,
-          to: limits.lowBelow,
-          color: bandColor('low', limits),
-          thickness: BAND_THICKNESS,
+      tickColor: '#64748b',
+      tickLength: 6,
+      tickWidth: 2,
+      labels: {
+        align: 'center',
+        distance: -15,
+        style: { fontSize: '10px', fontWeight: '600' },
+        formatter() {
+          const color = bandColor(bandOf(Number(this.value), limits), limits);
+          return `<span style="color: color-mix(in srgb, ${color} 65%, #0f172a)">${this.value}</span>`;
         },
-        {
-          from: limits.lowBelow,
-          to: limits.highFrom,
-          color: bandColor('medium', limits),
-          thickness: BAND_THICKNESS,
-        },
-        {
-          from: limits.highFrom,
-          to: 100,
-          color: bandColor('high', limits),
-          thickness: BAND_THICKNESS,
-        },
-      ],
+      },
+      // Stroke the band edges at the existing scale radius to keep the arc exactly as thin.
+      plotBands: ALL_BANDS.map((band, index) => ({
+        from: bandEdges[index],
+        to: bandEdges[index + 1],
+        thickness: 0,
+        color: 'transparent',
+        borderColor: bandColor(band, limits),
+        borderWidth: SCALE_LINE_WIDTH,
+        zIndex: 2,
+      })).filter(({ from, to }) => from < to),
     },
     series: [
       {
@@ -77,8 +79,9 @@ export function gaugeChartOptions(percent: number, limits: BandLimits): Options 
         dial: {
           radius: '62%',
           backgroundColor: needleColor,
-          baseWidth: 5,
-          baseLength: '0%',
+          baseWidth: 6,
+          topWidth: 2,
+          baseLength: '25%',
           rearLength: '0%',
         },
         pivot: { backgroundColor: needleColor, radius: 5 },

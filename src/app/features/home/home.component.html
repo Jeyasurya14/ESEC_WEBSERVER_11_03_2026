@@ -4,6 +4,7 @@
     [showSettings]="loginService.user()?.userId?.toUpperCase() === 'ADMIN'"
     [sidebarVisible]="sidebarVisible()"
     (toggleSidebar)="toggleSidebar()"
+    (directoryRequested)="openDirectory()"
     (actionSelected)="showProfileAction($event)"
     (logoutRequested)="returnToLogin()"
   ></app-header>

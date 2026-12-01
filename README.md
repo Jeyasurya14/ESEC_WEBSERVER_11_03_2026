@@ -37,18 +37,26 @@ src/app/
     login/                 Sign-in form
     home/                  Header, sidebar and the work area
     tabs/                  Open report tabs
-  shared/                Building blocks every report uses
-    filters/               One file per filter: its component and its rules (range, option, bands, ...)
-    grid/                  The report grid (AG Grid) and column helpers
-    dates.ts               Calendar parsing, display dates and SQL dates
-    report-settings.service.ts  Band limits, working hours and defaults, loaded once
-    report-data.ts         Cancelled/stale request handling, reactive loading, error/"As on"
+  shared/                Reusable UI and report services
+    filters/               Filter controls, dropdown and saved report filter state
+    grid/                  AG Grid component, column helpers and reusable report templates
+    gauge/                 Gauge, tiles and virtualized gauge grid
+    charts/                Highcharts setup, report chart and configurable metric chart
+    heatmap/               Heatmap options, controls and virtualized matrix
+    report-action-bar/     Report selector with keyboard navigation and scrolling
+    status-bar/            Workspace footer and its controls UI
+    refresh-button/        Refresh button and loading indicator
+    report-state/          Report loading, refresh, settings and footer control contracts
+    utils/                 Date handling, form values and percentile math
   reports/               One folder per report screen, grouped by menu
     report-registry.ts             The list of which component each menu screen opens
-    license/               License reports, shared summaries and drilldowns
+    license/               License sidebar screens
+      shared/                License query helpers, columns, chart config and styles
+      bottom-reports/        License bottom actions and their report screens
 ```
 
-`core/` never imports from `features/`, `shared/` or `reports/`; `shared/` never imports from `reports/`.
+`core/` contains application services. Shared components receive rows, columns, settings or chart
+options from their callers. Reports own their SQL, result mapping and business calculations.
 
 ## Adding a report (one per menu screen)
 

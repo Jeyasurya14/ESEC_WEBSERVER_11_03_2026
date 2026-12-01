@@ -1,0 +1,141 @@
+@if (qosNeedsReduction()) {
+  <div class="analysis-controls" role="group" aria-label="QOS reduction">
+    <label>
+      Reduction Value
+      <input
+        #reduction
+        type="number"
+        min="1"
+        max="9007199254740991"
+        step="1"
+        value="10000"
+        required
+        (keydown.enter)="confirmQosReduction(reduction)"
+      />
+    </label>
+    <button type="button" class="action" (click)="confirmQosReduction(reduction)">
+      Apply reduction
+    </button>
+  </div>
+} @else {
+  <div class="analysis-controls" role="group" aria-label="QOS analysis">
+    <label
+      >Reduction
+      <input
+        type="number"
+        min="1"
+        step="1"
+        [value]="parameters().reduction"
+        (change)="changeAnalysisNumber('reduction', $event)"
+    /></label>
+    <label>
+      Percentage
+      <input
+        type="number"
+        min="0.1"
+        max="100"
+        step="0.1"
+        [value]="chartSettings().percentile"
+        (change)="changeAnalysisNumber('percentile', $event)"
+      />
+    </label>
+    <select
+      aria-label="QOS category"
+      [value]="parameters().category"
+      (change)="categoryChange.emit(inputValue($event) === 'points' ? 'points' : 'date')"
+    >
+      <option value="date">Days</option>
+      <option value="points">Data Points</option>
+    </select>
+    <select
+      aria-label="QOS mode"
+      [value]="qosLinear() ? 'linear' : 'actual'"
+      (change)="qosLinear.set(inputValue($event) === 'linear')"
+    >
+      <option value="linear">Linear</option>
+      <option value="actual">Actual</option>
+    </select>
+    @if (qosLinear()) {
+      <button
+        type="button"
+        class="action"
+        [attr.aria-expanded]="qosExtrapolation()"
+        (click)="qosExtrapolation.set(!qosExtrapolation())"
+      >
+        Extrapolation
+      </button>
+      <app-check-filter
+        label="Hours Per Day"
+        [checked]="qosUsage()"
+        (toggled)="qosUsage.set(!qosUsage())"
+      />
+      @if (qosUsage()) {
+        <input
+          type="number"
+          aria-label="Hours Per Day"
+          min="0.01"
+          max="24"
+          step="0.01"
+          [value]="parameters().workingHours"
+          (change)="changeAnalysisNumber('workingHours', $event)"
+        />
+      }
+    }
+    @if (qosDistribution().total) {
+      @let unit = parameters().category === 'date' ? 'Days' : 'Data Points';
+      @if (!qosLinear()) {
+        <span>X-axis Count: {{ formatNumber(qosDistribution().points.length) }}</span>
+      }
+      <span class="qos-total">Total {{ unit }}: {{ formatNumber(qosDistribution().total) }}</span>
+      <span>Unused {{ unit }}: {{ formatNumber(qosDistribution().unused) }}</span>
+      @if (qosResult().observed; as observed) {
+        <strong>License Required: {{ formatNumber(observed.licenses) }}</strong>
+      } @else {
+        <strong>QOS not achievable</strong>
+      }
+    }
+    @if (qosLinear() && qosUsage()) {
+      @if (usageData().loading()) {
+        <span role="status">Loading usage distribution.</span>
+      } @else if (usageData().error()) {
+        <span role="alert">{{ usageData().error() }}</span>
+        <button type="button" class="action" (click)="retry.emit()">Retry usage</button>
+      } @else {
+        <strong class="qos-usage-total">
+          License Required (Usage):
+          {{ qosResult().usage ? formatNumber(qosResult().usage?.licenses) : 'QOS not achievable' }}
+        </strong>
+      }
+    }
+  </div>
+  @if (qosLinear() && qosExtrapolation()) {
+    <div class="analysis-controls" role="group" aria-label="QOS extrapolation">
+      <app-check-filter
+        label="Normal"
+        [checked]="qosNormal()"
+        (toggled)="qosNormal.set(!qosNormal())"
+      />
+      <app-check-filter
+        label="Linear Regression"
+        [checked]="qosLinearFit()"
+        (toggled)="qosLinearFit.set(!qosLinearFit())"
+      />
+      <select
+        aria-label="Polynomial comparison"
+        [value]="qosPolynomial() ?? 0"
+        (change)="selectQosPolynomial(inputValue($event))"
+      >
+        <option value="0">No polynomial fit</option>
+        <option value="2">Order 2</option>
+        <option value="3">Order 3</option>
+        <option value="4">Order 4</option>
+      </select>
+      @for (fit of qosResult().fits; track fit.name) {
+        <span
+          >{{ fit.name }}:
+          {{ fit.crossing ? formatNumber(fit.crossing.licenses) : 'QOS not achievable' }}</span
+        >
+      }
+    </div>
+  }
+}

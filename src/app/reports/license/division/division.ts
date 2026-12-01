@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Organization, ORGANIZATION_IMPORTS } from '../organization/organization';
 import { ReportFilters } from '../../../shared/filters/report-filters';
-import { ReportData } from '../../../shared/report-data';
+import { ReportData } from '../../../shared/report-state/report-data';
 
 /** License / Division. */
 @Component({

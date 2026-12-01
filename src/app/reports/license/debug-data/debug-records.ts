@@ -1,25 +1,18 @@
-import { inputValue } from '../../../shared/input-value';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import { sqlString } from '../../../core/api/api.service';
+import { inputValue } from '../../../shared/utils/input-value';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { BrowserStorage } from '../../../core/storage/browser-storage.service';
 import { SearchFilter } from '../../../shared/filters/search-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
-import { LicenseRecord, isoDate, recordColumns, serverDate, validPeriod } from '../report-helpers';
-import { defaultPeriod } from '../license-agent/license-agent.data';
-import { DebugDataRow } from './debug-data.data';
+import { reportDates } from '../../../shared/report-state/report-controls';
+import { ReportData, sqlQuery } from '../../../shared/report-state/report-data';
+import { formatSqlDate } from '../../../shared/utils/dates';
+import { defaultLicensePeriod, type LicenseRecord } from '../shared/report-helpers';
+import { debugRecordColumns, debugRecordsCall, type DebugDataRow } from './debug-data.data';
 
 @Component({
   selector: 'app-license-debug-records',
   imports: [DataGrid, SearchFilter],
-  host: { class: 'report-page report-fill' },
+  host: { class: 'report-page report-fill', role: 'region', 'aria-label': 'Debug records' },
   providers: [ReportData],
   template: `
     <div class="report-toolbar" role="toolbar" aria-label="Debug record filters">
@@ -42,13 +35,14 @@ import { DebugDataRow } from './debug-data.data';
     </div>
     <app-data-grid
       [rows]="reportData.rows()"
-      [columns]="columns()"
+      [columns]="columns"
       [search]="searchText()"
       [loading]="reportData.loading()"
-      [emptyText]="reportData.error()"
+      [emptyText]="reportData.error() || 'No debug records for this license and date range.'"
+      (filtersCleared)="searchText.set('')"
     />
   `,
-  styleUrl: '../license-controls.scss',
+  styleUrl: '../shared/license-controls.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DebugRecords {
@@ -58,25 +52,25 @@ export class DebugRecords {
   readonly closed = output<void>();
   readonly reportData = inject<ReportData<LicenseRecord>>(ReportData);
   readonly searchText = signal('');
-  readonly startDate = signal(isoDate(defaultPeriod(new Date()).startDate));
-  readonly endDate = signal(isoDate(new Date()));
-  readonly columns = computed(() => recordColumns(this.reportData.rows()));
+  private readonly storage = inject(BrowserStorage);
+  readonly startDate = signal('');
+  readonly endDate = signal('');
+  readonly columns = debugRecordColumns;
+
   constructor() {
-    this.reportData.bind(() => {
-      if (!validPeriod(this.startDate(), this.endDate())) {
-        return { kind: 'invalid', message: 'Choose a valid date range.' };
-      }
-      const queryArgs = [
-        this.row().server,
-        this.row().lic,
-        serverDate(this.startDate()),
-        serverDate(this.endDate()),
-      ];
-      return {
-        kind: 'load',
-        sql: `call esms_m.r_license_debug_data_1(${queryArgs.map(sqlString).join(',')});`,
-      };
+    const { startDate, endDate } = defaultLicensePeriod(new Date());
+    const dates = reportDates(this.storage, {
+      start: formatSqlDate(startDate),
+      end: formatSqlDate(endDate),
     });
+    this.startDate.set(dates.start);
+    this.endDate.set(dates.end);
+    this.reportData.bind(() =>
+      sqlQuery(debugRecordsCall(this.row(), { start: this.startDate(), end: this.endDate() }), {
+        kind: 'invalid',
+        message: 'Choose a license and a valid date range.',
+      }),
+    );
   }
   refresh(): void {
     this.reportData.refresh();

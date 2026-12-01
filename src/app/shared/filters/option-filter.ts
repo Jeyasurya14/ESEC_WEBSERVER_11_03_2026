@@ -1,6 +1,6 @@
 import { literal } from '../../core/utils/data';
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
-import { Dropdown, DropdownOption } from '../dropdown/dropdown';
+import { Dropdown, DropdownOption } from './dropdown';
 
 export type UsageOption = 'DP' | 'DPM' | 'DA' | 'DAM' | 'WP' | 'WPM' | 'WA' | 'WAM';
 

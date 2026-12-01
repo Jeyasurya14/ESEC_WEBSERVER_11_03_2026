@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { LoginService } from '../../core/auth/login.service';
 import { UserMenu } from '../../core/models';
+import { ReportSettingsService } from '../../shared/report-state/report-settings.service';
 import { StatusBar } from '../../shared/status-bar/status-bar';
 import { TabService } from '../tabs/tab.service';
 import { TabsComponent } from '../tabs/tabs.component';
 import { HeaderComponent } from './header/header.component';
+import { ReportDirectory } from './report-directory/report-directory';
 import { SidebarComponent } from './sidebar/sidebar.component';
 
 @Component({
@@ -12,7 +14,7 @@ import { SidebarComponent } from './sidebar/sidebar.component';
   imports: [HeaderComponent, StatusBar, SidebarComponent, TabsComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
-  providers: [TabService],
+  providers: [TabService, ReportSettingsService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
@@ -42,6 +44,17 @@ export class HomeComponent {
 
   toggleSidebar(): void {
     this.sidebarVisible.update((visible) => !visible);
+  }
+
+  openDirectory(): void {
+    const existing = this.tabs.tabs().find((tab) => tab.component === ReportDirectory);
+    if (existing) {
+      this.tabs.activate(existing.id);
+      return;
+    }
+    this.tabs.openComponent({ mainMenuName: 'ESEC', subMenuName: 'ESEC Menu' }, ReportDirectory, {
+      openReport: (menu: UserMenu) => this.openReport(menu),
+    });
   }
 
   showProfileAction(action: string): void {

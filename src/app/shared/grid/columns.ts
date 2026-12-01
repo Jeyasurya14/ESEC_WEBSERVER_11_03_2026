@@ -1,5 +1,5 @@
 import { ColDef, ColGroupDef } from 'ag-grid-community';
-import { MONTHS, formatDate, parseDate } from '../dates';
+import { MONTHS, formatDate, parseDate } from '../utils/dates';
 import { BandLimits, bandColor, bandOf } from '../filters/usage-band-filter';
 import { fieldValue } from '../../core/utils/data';
 
@@ -74,15 +74,24 @@ export function linkColumn<T>(
   onClick: (row: T) => void,
   columnOptions: Partial<ColDef<T>> = {},
 ): ColDef<T> {
-  return textColumn(field, headerName, {
+  return cellLink(textColumn(field, headerName, columnOptions), onClick);
+}
+
+export function cellLink<T>(column: ColDef<T>, onClick: (row: T) => void): ColDef<T> {
+  return {
+    ...column,
     cellClass: 'link-cell',
     onCellClicked: (cell) => {
-      if (cell.data) {
-        onClick(cell.data);
-      }
+      if (cell.data) onClick(cell.data);
     },
-    ...columnOptions,
-  });
+    suppressKeyboardEvent: (cell) => {
+      if (cell.editing || cell.event.key !== 'Enter' || !cell.data) {
+        return false;
+      }
+      onClick(cell.data);
+      return true;
+    },
+  };
 }
 
 export function numberColumn<T>(

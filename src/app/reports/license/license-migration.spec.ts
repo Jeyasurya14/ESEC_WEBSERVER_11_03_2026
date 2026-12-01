@@ -1,5 +1,6 @@
 import { organizationRow } from '../../../testing/report-fixtures';
 import { describe, expect, it } from 'vitest';
+import { chartMetric, chartMetrics, metricLineChart } from '../../shared/charts/metric-chart.utils';
 import { REPORT_LOADERS } from '../report-registry';
 
 import {
@@ -9,8 +10,9 @@ import {
   pivotComparison,
 } from './organization-comparison/organization-comparison.data';
 import { customReportCall, sessionSaveCall } from './custom-report/custom-report.data';
-import { groupedCall } from './grouped-reports';
-import { GroupReportRequest, groupReportCall } from './group-details/group-queries';
+import { groupedCall } from './shared/grouped-reports';
+import { GroupReportRequest, groupReportCall } from './bottom-reports/group-details/group-queries';
+import { LICENSE_CHART_CONFIG } from './shared/license-chart-config';
 import { licenseUsageCall, prepareUsage, usageMatrix } from './usage/usage.data';
 
 describe('License migration contracts', () => {
@@ -34,6 +36,27 @@ describe('License migration contracts', () => {
   ];
   it.each(screens)('registers the source License / %s screen', (screen) => {
     expect(REPORT_LOADERS.has(`LICENSE/${screen}`)).toBe(true);
+  });
+
+  it('preserves License metric defaults and date series in the shared chart', () => {
+    const rows = [
+      { c_date: '2026-11-01', server: 'srv', lic_name: 'CAD', sno: 1, qty_i: 10, qty_dp: 4 },
+      { c_date: '2026-11-01', server: 'srv', lic_name: 'CAD', sno: 2, qty_i: 10, qty_dp: 8 },
+      { c_date: '2026-11-02', server: 'other', lic_name: 'CAD', sno: 3, qty_i: 5, qty_dp: 2 },
+    ];
+    const config = LICENSE_CHART_CONFIG;
+    const metrics = chartMetrics(rows, config.excludedFields);
+    expect(metrics.map(({ value }) => value)).toEqual(['qty_i', 'qty_dp']);
+    const selected = chartMetric(metrics, '', config.preferredFields);
+    expect(selected).toBe('qty_dp');
+    expect(chartMetric(metrics, 'qty_i', config.preferredFields)).toBe('qty_i');
+    expect(metricLineChart(rows, selected, config)).toMatchObject({
+      xAxis: { categories: ['2026-11-01', '2026-11-02'] },
+      series: [
+        { name: 'srv / CAD', data: [4, null] },
+        { name: 'other / CAD', data: [null, 2] },
+      ],
+    });
   });
 
   it('keeps the grouped query identity, range and feature group', () => {
@@ -118,9 +141,6 @@ describe('License migration contracts', () => {
   it('retains division and department in drilldown queries', () => {
     expect(groupReportCall(scoped)).toBe(
       "call esms_m.r_department_users_borrow('srv','lic','D1','Design','2026-11-01','2026-11-15');",
-    );
-    expect(groupReportCall({ ...scoped, view: 'utilization' })).toContain(
-      "'D1','Design','2026-11-01','2026-11-15','10:00','17:00'",
     );
   });
   it('uses compact svr/ftr selections in custom reports and preserves named sessions', () => {

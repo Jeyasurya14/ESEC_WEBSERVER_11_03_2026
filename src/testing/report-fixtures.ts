@@ -1,7 +1,10 @@
 import type { OrganizationRow } from '../app/reports/license/organization/organization.data';
-import { DEFAULT_REPORT_SETTINGS } from '../app/shared/report-settings.service';
-import type { DetailParameters } from '../app/reports/license/detail/detail-queries';
-import type { ReportSettings, HeatmapColorScale } from '../app/shared/report-settings.service';
+import { DEFAULT_REPORT_SETTINGS } from '../app/shared/report-state/report-settings.service';
+import type { DetailParameters } from '../app/reports/license/bottom-reports/detail/detail-queries';
+import type {
+  ReportSettings,
+  HeatmapColorScale,
+} from '../app/shared/report-state/report-settings.service';
 
 export function organizationRow(overrides: Partial<OrganizationRow> = {}): OrganizationRow {
   return {

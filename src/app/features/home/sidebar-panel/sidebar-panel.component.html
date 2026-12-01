@@ -33,8 +33,10 @@
         aria-hidden="true"
       ></span>
       <input
+        #filter
         class="filter-input"
         type="search"
+        autocomplete="off"
         [placeholder]="'Filter ' + title().toLowerCase()"
         [attr.aria-label]="'Filter ' + title() + ' screens'"
         [value]="filterText()"
@@ -67,6 +69,9 @@
               <path d="M7 7h6M7 10h6M7 13h3" />
             </svg>
             <span class="screen-name">{{ screen.subMenuName }}</span>
+            @if (!hasReport(screen)) {
+              <span class="pending-label">Pending</span>
+            }
           </button>
         } @empty {
           <output class="empty-message"

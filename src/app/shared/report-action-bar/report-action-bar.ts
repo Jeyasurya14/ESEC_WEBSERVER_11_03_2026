@@ -94,14 +94,18 @@ export class ReportActionBar<Id extends string = string> {
     const index = enabled.indexOf(event.target);
     if (index < 0) return;
     event.preventDefault();
-    const nextIndex =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? enabled.length - 1
-          : (index + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length;
-    enabled[nextIndex].focus({ preventScroll: true });
-    this.reveal(enabled[nextIndex]);
+    let nextIndex: number;
+    if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = enabled.length - 1;
+    } else {
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      nextIndex = (index + direction + enabled.length) % enabled.length;
+    }
+    const nextButton = enabled[nextIndex];
+    nextButton.focus({ preventScroll: true });
+    this.reveal(nextButton);
   }
 
   protected scroll(direction: -1 | 1): void {

@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const appRoot = path.resolve(__dirname, '../src/app');
 
 const failures = [];
 let files = 0;
@@ -34,11 +35,23 @@ function checkFile(filename) {
   const test =
     /\.(spec|testing)\.ts$/.test(filename) || filename.includes(`${path.sep}testing${path.sep}`);
   const transport = filename.endsWith(`${path.sep}api-request.ts`);
+  const sharedCode = path.relative(appRoot, filename).split(path.sep)[0] === 'shared';
   const report = (node, message) => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
     failures.push(`${filename}:${line + 1}: ${message}`);
   };
   function visit(node) {
+    if (!test && sharedCode && ts.isStringLiteral(node) && node.text.startsWith('.')) {
+      const parent = node.parent;
+      const isImport =
+        ts.isImportDeclaration(parent) ||
+        ts.isExportDeclaration(parent) ||
+        (ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword) ||
+        (ts.isLiteralTypeNode(parent) && ts.isImportTypeNode(parent.parent));
+      const target = path.resolve(path.dirname(filename), node.text);
+      if (isImport && path.relative(appRoot, target).split(path.sep)[0] === 'reports')
+        report(node, 'Shared code cannot depend on a report feature.');
+    }
     if (node.kind === ts.SyntaxKind.AnyKeyword)
       report(node, 'Use a concrete type or validate unknown data.');
     if (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node))

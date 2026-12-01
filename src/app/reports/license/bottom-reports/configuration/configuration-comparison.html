@@ -1,0 +1,55 @@
+<div class="report-toolbar" role="toolbar" aria-label="Comparison filters">
+  <span>{{ configuration() }}</span>
+  <label class="filter">
+    <span class="filter-label">From</span>
+    <input type="date" [value]="start()" (change)="start.set(inputValue($event))" />
+  </label>
+  <label class="filter">
+    <span class="filter-label">To</span>
+    <input type="date" [value]="end()" (change)="end.set(inputValue($event))" />
+  </label>
+  <label class="filter">
+    <span class="filter-label">Start time</span>
+    <input type="time" [value]="startTime()" (change)="startTime.set(inputValue($event))" />
+  </label>
+  <label class="filter">
+    <span class="filter-label">End time</span>
+    <input type="time" [value]="endTime()" (change)="endTime.set(inputValue($event))" />
+  </label>
+  <label class="filter">
+    <span class="filter-label">Period</span>
+    <select [value]="period()" (change)="changePeriod(inputValue($event))">
+      @for (choice of periods; track choice) {
+        <option [value]="choice">{{ periodLabels[choice] }}</option>
+      }
+    </select>
+  </label>
+</div>
+<div class="report-layout">
+  <aside class="parameter-panel" aria-label="Servers and features">
+    <h2>Servers and features</h2>
+    <div class="feature-list">
+      @for (choice of choices(); track choice.key) {
+        <app-check-filter
+          [label]="choice.label"
+          [checked]="selected().has(choice.key)"
+          (toggled)="toggle(choice.key)"
+        />
+      }
+    </div>
+  </aside>
+  <div class="report-result">
+    @if (error(); as message) {
+      <div class="report-toolbar" role="alert">
+        <span>{{ message }}</span>
+        <button type="button" class="action" (click)="refresh()">Retry</button>
+      </div>
+    } @else if (loading()) {
+      <p class="empty" role="status">Loading comparison.</p>
+    } @else if (selected().size) {
+      <app-metric-chart [rows]="rows()" [config]="chartConfig" />
+    } @else {
+      <p class="empty">Select servers and features to compare.</p>
+    }
+  </div>
+</div>

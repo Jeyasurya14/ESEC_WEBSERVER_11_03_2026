@@ -6,7 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../../core/api/api.service';
 import { LoginService } from '../../core/auth/login.service';
 import { ReportFilters } from '../../shared/filters/report-filters';
-import { ReportSettings, ReportSettingsService } from '../../shared/report-settings.service';
+import {
+  ReportSettings,
+  ReportSettingsService,
+} from '../../shared/report-state/report-settings.service';
 import { DataGrid } from '../../shared/grid/data-grid';
 import { LicenseAgent } from './license-agent/license-agent';
 import { CustomReport } from './custom-report/custom-report';

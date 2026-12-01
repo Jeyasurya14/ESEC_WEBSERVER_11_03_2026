@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ReportData, ReportQuery } from '../../../shared/report-data';
-import { GRID_REPORT_IMPORTS, GridReport } from '../grid-report';
+import { ReportData, ReportQuery } from '../../../shared/report-state/report-data';
+import { GRID_REPORT_IMPORTS, GridReport } from '../../../shared/grid/grid-report';
 import { DebugDataRow, debugDataCall, debugDataColumns } from './debug-data.data';
 import { DebugRecords } from './debug-records';
 
@@ -9,7 +9,7 @@ import { DebugRecords } from './debug-records';
   selector: 'app-license-debug-data',
   imports: [...GRID_REPORT_IMPORTS, DebugRecords],
   templateUrl: './debug-data.html',
-  styleUrl: '../grid-report.scss',
+  styleUrls: ['../../../shared/grid/grid-report.scss', './debug-data.scss'],
   host: { class: 'report-page report-fill' },
   providers: [ReportData],
   changeDetection: ChangeDetectionStrategy.OnPush,

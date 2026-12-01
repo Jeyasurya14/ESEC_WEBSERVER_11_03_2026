@@ -16,56 +16,9 @@
     border-color $transition-base,
     box-shadow $transition-base;
 
-  &::before {
-    position: absolute;
-    inset: 0 18px auto;
-    height: 3px;
-    background: var(--tile-accent);
-    border-radius: 0 0 4px 4px;
-    content: '';
-  }
-
   &:hover {
     border-color: #c7d2e1;
     box-shadow: 0 6px 18px rgba(25, 42, 70, 0.08);
-  }
-}
-
-.gauge-tile-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.gauge-tile-eyebrow {
-  color: #78869a;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.gauge-tile-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 7px;
-  border: 1px solid color-mix(in srgb, var(--tile-accent) 18%, white);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--tile-accent) 7%, white);
-  color: #475569;
-  font-size: 10px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-transform: capitalize;
-
-  span {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--tile-accent);
   }
 }
 
@@ -81,6 +34,7 @@
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .gauge-tile-stats {
@@ -113,6 +67,27 @@
   font-size: 10px;
   font-weight: 400;
   line-height: 14px;
+}
+
+.gauge-tile-stat-usage {
+  .gauge-tile-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    &::after {
+      flex: 0 0 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--tile-accent);
+      content: '';
+    }
+  }
+
+  .gauge-tile-stat-value {
+    color: color-mix(in srgb, var(--tile-accent) 56%, #152238);
+    font-weight: 700;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

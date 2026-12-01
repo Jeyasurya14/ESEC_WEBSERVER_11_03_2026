@@ -9,12 +9,15 @@ import {
 } from '@angular/core';
 
 import { UserMenu } from '../../../core/models';
-import { registerLicenseRefresh } from '../report-helpers';
-import { formatDate } from '../../../shared/dates';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
+import { formatDate } from '../../../shared/utils/dates';
 import { CheckFilter } from '../../../shared/filters/check-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { ReportData } from '../../../shared/report-data';
-import { ReportSettings, ReportSettingsService } from '../../../shared/report-settings.service';
+import { ReportData } from '../../../shared/report-state/report-data';
+import {
+  ReportSettings,
+  ReportSettingsService,
+} from '../../../shared/report-state/report-settings.service';
 import {
   DAYS_IN_WEEK,
   HolidayRow,
@@ -91,7 +94,7 @@ export class OrganizationWeek implements OnInit {
       return { kind: 'load', sql: holidayCall(dates[0], dates[dates.length - 1]) };
     });
 
-    registerLicenseRefresh(this.reportData, () => {
+    registerReportRefresh(this.reportData, () => {
       if (!this.settings()) {
         void this.ngOnInit();
         return;

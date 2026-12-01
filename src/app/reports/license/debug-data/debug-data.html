@@ -8,15 +8,17 @@
   </div>
 </div>
 
-<app-data-grid
-  [rows]="reportData.rows()"
-  [columns]="columns"
-  [search]="searchText()"
-  [loading]="reportData.loading()"
-  [emptyText]="reportData.error()"
-  (rowCount)="rowCount.set($event)"
-  (filtersCleared)="searchText.set('')"
-/>
-@if (selectedRow(); as row) {
-  <app-license-debug-records [row]="row" (closed)="selectedRow.set(null)" />
-}
+<div class="debug-data-layout" [class.with-records]="selectedRow() !== null">
+  @if (selectedRow(); as row) {
+    <app-license-debug-records [row]="row" (closed)="selectedRow.set(null)" />
+  }
+  <app-data-grid
+    [rows]="reportData.rows()"
+    [columns]="columns"
+    [search]="searchText()"
+    [loading]="reportData.loading()"
+    [emptyText]="reportData.error() || 'No licenses with debug data.'"
+    (rowCount)="rowCount.set($event)"
+    (filtersCleared)="searchText.set('')"
+  />
+</div>

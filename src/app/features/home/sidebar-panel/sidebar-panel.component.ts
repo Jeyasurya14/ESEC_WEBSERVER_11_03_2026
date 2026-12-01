@@ -1,13 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnChanges,
+  ElementRef,
+  afterRenderEffect,
   computed,
   input,
+  linkedSignal,
   output,
-  signal,
+  viewChild,
 } from '@angular/core';
 import { UserMenu } from '../../../core/models';
+import { inputValue } from '../../../shared/utils/input-value';
+import { hasReport } from '../../../reports/report-registry';
+import { orderedScreens } from './panel-screens';
 
 @Component({
   selector: 'app-sidebar-panel',
@@ -19,33 +24,37 @@ import { UserMenu } from '../../../core/models';
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SidebarPanelComponent implements OnChanges {
+export class SidebarPanelComponent {
   readonly isOpen = input(false);
   readonly panelTop = input(0);
   readonly title = input('');
   readonly icon = input('assets/icons/flaticon/folder.svg');
-  readonly screens = input<UserMenu[]>([]);
+  readonly screens = input<readonly UserMenu[]>([]);
   readonly selectedMenu = input<UserMenu | null>(null);
   readonly screenSelected = output<UserMenu>();
   readonly closed = output<void>();
-  readonly filterText = signal('');
+  private readonly filter = viewChild<ElementRef<HTMLInputElement>>('filter');
+  private readonly panel = computed(() => ({ open: this.isOpen(), title: this.title() }));
+  readonly filterText = linkedSignal({ source: this.panel, computation: () => '' });
+  private readonly orderedScreens = computed(() => orderedScreens(this.screens()));
 
   readonly filteredScreens = computed(() => {
     const searchText = this.filterText().trim().toLowerCase();
 
-    return this.screens().filter((screen) => {
+    return this.orderedScreens().filter((screen) => {
       return screen.subMenuName.toLowerCase().includes(searchText);
     });
   });
+  protected readonly hasReport = hasReport;
 
-  ngOnChanges(): void {
-    this.filterText.set('');
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.panel().open) this.filter()?.nativeElement.focus({ preventScroll: true });
+    });
   }
 
   updateFilter(event: Event): void {
-    const searchInput = event.target;
-    if (!(searchInput instanceof HTMLInputElement)) return;
-    this.filterText.set(searchInput.value);
+    this.filterText.set(inputValue(event));
   }
 
   selectScreen(screen: UserMenu): void {

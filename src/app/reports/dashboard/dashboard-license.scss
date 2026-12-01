@@ -1,0 +1,21 @@
+.configuration-filter {
+  position: relative;
+
+  summary {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+}
+
+.configuration-choices {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  max-height: 250px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #dce5ef;
+  background: white;
+}

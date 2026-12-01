@@ -14,26 +14,23 @@ import { ApiService, sqlString } from '../../../core/api/api.service';
 import { UserMenu } from '../../../core/models';
 import { toggled } from '../../../core/utils/data';
 import { BrowserStorage } from '../../../core/storage/browser-storage.service';
-import { Dropdown } from '../../../shared/dropdown/dropdown';
+import { Dropdown } from '../../../shared/filters/dropdown';
 import { CheckFilter } from '../../../shared/filters/check-filter';
 import { ReportFilters } from '../../../shared/filters/report-filters';
 import { SearchFilter } from '../../../shared/filters/search-filter';
 import { DataGrid } from '../../../shared/grid/data-grid';
-import { inputValue } from '../../../shared/input-value';
-import { ReportData, ReportQuery } from '../../../shared/report-data';
+import { inputValue } from '../../../shared/utils/input-value';
+import { ReportData, ReportQuery } from '../../../shared/report-state/report-data';
 import {
   ReportControls,
   reportDates,
   reportParameter,
-} from '../../../shared/status-bar/report-controls';
-import { LicenseChart } from '../license-chart';
-import {
-  LicenseRecord,
-  isoDate,
-  recordColumns,
-  registerLicenseRefresh,
-  validPeriod,
-} from '../report-helpers';
+} from '../../../shared/report-state/report-controls';
+import { MetricChart } from '../../../shared/charts/metric-chart';
+import { LICENSE_CHART_CONFIG } from '../shared/license-chart-config';
+import { formatSqlDate } from '../../../shared/utils/dates';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
+import { LicenseRecord, recordColumns, validPeriod } from '../shared/report-helpers';
 import {
   CUSTOM_REPORT_VIEWS,
   CustomReportView,
@@ -55,15 +52,16 @@ type UsageMode = 'svr_ftr' | 'ftr' | 'join';
 
 @Component({
   selector: 'app-custom-report',
-  imports: [DataGrid, Dropdown, CheckFilter, SearchFilter, LicenseChart],
+  imports: [DataGrid, Dropdown, CheckFilter, SearchFilter, MetricChart],
   templateUrl: './custom-report.html',
-  styleUrl: '../license-controls.scss',
+  styleUrl: '../shared/license-controls.scss',
   host: { class: 'report-page report-fill' },
   providers: [ReportData, ReportFilters],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomReport implements OnInit {
   protected readonly inputValue = inputValue;
+  protected readonly chartConfig = LICENSE_CHART_CONFIG;
   readonly featureId = featureId;
   readonly reportViews = CUSTOM_REPORT_VIEWS;
   readonly usageOptions = [
@@ -102,8 +100,8 @@ export class CustomReport implements OnInit {
   readonly selectedSoftware = signal('');
   readonly selectedServer = signal('');
   readonly searchText = signal('');
-  readonly startDate = signal(isoDate(new Date(new Date().getFullYear(), 0, 1)));
-  readonly endDate = signal(isoDate(new Date()));
+  readonly startDate = signal(formatSqlDate(new Date(new Date().getFullYear(), 0, 1)));
+  readonly endDate = signal(formatSqlDate(new Date()));
   readonly workingDaysOnly = signal(true);
   readonly percentileRank = signal(95);
   readonly usageMode = signal<UsageMode>('svr_ftr');
@@ -221,7 +219,7 @@ export class CustomReport implements OnInit {
         sql: `call esms_m.r_report_view_1_percentile_${suffix}_qty_i(${sqlString(payload)});`,
       };
     });
-    registerLicenseRefresh(
+    registerReportRefresh(
       this.reportData,
       () => this.refresh(),
       () => this.statusControls(),

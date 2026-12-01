@@ -2,7 +2,7 @@ import { reportSettings } from '../../../testing/report-fixtures';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { UserPreferencesService } from '../../core/preferences/user-preferences.service';
-import { ReportSettingsService } from '../report-settings.service';
+import { ReportSettingsService } from '../report-state/report-settings.service';
 import { formatRange, parseRange } from './range-filter';
 import { ReportFilters, bandsFrom, bandsToStored, serverStatusFrom } from './report-filters';
 

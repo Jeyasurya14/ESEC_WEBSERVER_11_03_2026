@@ -1,15 +1,15 @@
 <nav #sidebar id="application-sidebar" class="sidebar" aria-label="Application modules">
-  <div class="sidebar-modules" (scroll)="panelOpen.set(false)">
+  <div class="sidebar-modules" (scroll)="dismissPanel()">
     @for (module of modules(); track module) {
       <button
         #buttonClk
         type="button"
         class="menu-item"
         [class.selected]="selectedMenu()?.mainMenuName === module"
-        [class.panel-active]="panelOpen() && selectedModule() === module"
+        [class.panel-active]="panelOpen() && panelModule() === module"
         [title]="module"
         [attr.aria-label]="module"
-        [attr.aria-expanded]="panelOpen() && selectedModule() === module"
+        [attr.aria-expanded]="panelOpen() && panelModule() === module"
         [attr.aria-current]="selectedMenu()?.mainMenuName === module ? 'true' : null"
         aria-controls="sidebar-panel"
         (click)="openModule(module, buttonClk)"
@@ -23,34 +23,35 @@
     }
   </div>
 
-  <div class="sidebar-text" aria-label="License Manager shortcuts">
-    <span class="shortcut-heading" title="License Manager shortcuts" aria-hidden="true">LM</span>
-    <div class="shortcut-grid">
-      @for (shortcut of shortcuts(); track shortcut.title) {
-        <button
-          type="button"
-          class="menu-textitem"
-          [class.selected]="
-            selectedMenu()?.mainMenuName === licenseManagerMenu &&
-            selectedMenu()?.subMenuName === shortcut.menu?.subMenuName
-          "
-          [title]="shortcut.title"
-          [attr.aria-label]="shortcut.title"
-          [disabled]="!shortcut.menu"
-          (click)="selectSidebarReport(shortcut.menu)"
-        >
-          <span>{{ shortcut.letter }}</span>
-        </button>
-      }
+  @if (shortcuts().length) {
+    <div class="sidebar-text" role="group" aria-label="License Manager shortcuts">
+      <span class="shortcut-heading" title="License Manager shortcuts" aria-hidden="true">LM</span>
+      <div class="shortcut-grid">
+        @for (shortcut of shortcuts(); track shortcut.title) {
+          <button
+            type="button"
+            class="menu-textitem"
+            [class.selected]="
+              selectedMenu()?.mainMenuName === licenseManagerMenu &&
+              selectedMenu()?.subMenuName === shortcut.menu.subMenuName
+            "
+            [title]="shortcut.title"
+            [attr.aria-label]="shortcut.title"
+            (click)="selectSidebarReport(shortcut.menu)"
+          >
+            <span>{{ shortcut.letter }}</span>
+          </button>
+        }
+      </div>
     </div>
-  </div>
+  }
 </nav>
 
 <app-sidebar-panel
   [isOpen]="panelOpen()"
   [panelTop]="panelTop()"
-  [title]="selectedModule()"
-  [icon]="getIcon(selectedModule())"
+  [title]="panelModule()"
+  [icon]="getIcon(panelModule())"
   [screens]="moduleScreens()"
   [selectedMenu]="selectedMenu()"
   (screenSelected)="selectSidebarReport($event)"

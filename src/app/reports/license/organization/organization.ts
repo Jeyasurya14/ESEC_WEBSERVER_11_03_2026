@@ -1,4 +1,4 @@
-import { registerLicenseRefresh } from '../report-helpers';
+import { registerReportRefresh } from '../../../shared/report-state/report-refresh';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,9 +20,9 @@ import { ServerStatusFilter } from '../../../shared/filters/server-status-filter
 import { ALL_BANDS, UsageBandFilter } from '../../../shared/filters/usage-band-filter';
 import { GaugeGrid } from '../../../shared/gauge/gauge-grid';
 import { DataGrid, rowCountText } from '../../../shared/grid/data-grid';
-import { ReportData, ReportQuery } from '../../../shared/report-data';
-import { ReportSettings } from '../../../shared/report-settings.service';
-import { LicenseDrilldown } from '../drilldown/license-drilldown';
+import { ReportData, ReportQuery } from '../../../shared/report-state/report-data';
+import { ReportSettings } from '../../../shared/report-state/report-settings.service';
+import { LicenseDrilldown } from '../bottom-reports/license-drilldown';
 import {
   OrganizationRow,
   OrganizationTile,
@@ -30,8 +30,17 @@ import {
   searchTiles,
   visibleRows,
 } from './organization.data';
-import { groupedCall, groupedColumns, groupedTiles, reportScope } from '../grouped-reports';
-import { organizationBreakdownCall } from '../drilldown/breakdown-queries';
+import {
+  groupedCall,
+  groupedColumns,
+  groupedTiles,
+  reportScope,
+  type LicenseScope,
+} from '../shared/grouped-reports';
+import {
+  divisionDepartmentCall,
+  organizationBreakdownCall,
+} from '../bottom-reports/breakdown-queries';
 
 export type OrganizationView = 'grid' | 'gauge';
 
@@ -60,6 +69,7 @@ export const ORGANIZATION_IMPORTS = [
 export class Organization implements OnInit {
   readonly menu = input.required<UserMenu>();
   readonly parentRow = input<OrganizationRow | null>(null);
+  readonly parentDivision = input(false);
   readonly initialRange = input<ReportRange | null>(null);
   readonly reportLevel = computed(() => reportScope(this.menu().subMenuName));
   readonly filters = inject(ReportFilters);
@@ -74,9 +84,12 @@ export class Organization implements OnInit {
     if (!reportSettings) {
       return [];
     }
+    const divisionBreakdown = this.parentDivision();
     const filterChoices = {
-      serverStatus: this.filters.serverStatus(),
-      notExpired: this.filters.notExpired(),
+      serverStatus: divisionBreakdown
+        ? { active: true, inactive: true }
+        : this.filters.serverStatus(),
+      notExpired: !divisionBreakdown && this.filters.notExpired(),
       option: this.filters.option(),
       bands: this.filters.bands(),
     };
@@ -113,7 +126,7 @@ export class Organization implements OnInit {
       return reportSettings ? this.query(reportSettings) : undefined;
     });
 
-    registerLicenseRefresh(
+    registerReportRefresh(
       this.reportData,
       () => this.refresh(),
       () => ({
@@ -180,23 +193,33 @@ export class Organization implements OnInit {
     const parent = this.parentRow();
     const reportLevel = this.reportLevel();
     const sql = parent
-      ? organizationBreakdownCall(reportLevel, parent, this.filters.range())
+      ? this.breakdownCall(parent, reportLevel)
       : groupedCall(
           reportLevel,
           this.reportData.userId(),
           this.filters.range(),
           this.filters.featureGroup(),
         );
+    if (!sql) return { kind: 'idle' };
     return {
       kind: 'load',
       sql,
       transform: (rows) =>
         prepareRows(
-          rows.map((row) =>
-            reportLevel === 'group' ? { ...row, qty_r: row.max_qty_r ?? row.qty_r } : row,
-          ),
+          rows.map((row) => {
+            if (this.parentDivision() && parent) return { ...row, divn: row.divn || parent.divn };
+            if (reportLevel === 'group') return { ...row, qty_r: row.max_qty_r ?? row.qty_r };
+            return row;
+          }),
           reportSettings.workingHoursPerDay,
         ),
     };
+  }
+
+  private breakdownCall(parent: OrganizationRow, scope: LicenseScope): string {
+    const range = this.filters.range();
+    return this.parentDivision()
+      ? divisionDepartmentCall(parent, range)
+      : organizationBreakdownCall(scope, parent, range);
   }
 }

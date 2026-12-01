@@ -3,6 +3,7 @@ import { literal } from '../../../core/utils/data';
 import { reportSettings, organizationRow } from '../../../../testing/report-fixtures';
 import { GaugeTile } from '../../../shared/gauge/gauge-tile';
 import { DataGrid } from '../../../shared/grid/data-grid';
+import { ReportSettingsService } from '../../../shared/report-state/report-settings.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -114,6 +115,7 @@ describe('Organization report', { timeout: 20_000 }, () => {
       providers: [
         { provide: ApiService, useValue: api },
         { provide: LoginService, useValue: { user: signal({ userId: 'john' }) } },
+        ReportSettingsService,
         TabService,
       ],
     });

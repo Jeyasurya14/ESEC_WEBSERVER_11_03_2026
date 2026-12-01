@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  effect,
   viewChild,
   computed,
   inject,
@@ -19,6 +18,8 @@ import {
   MODULE_ICONS,
   PANEL_BOTTOM_GAP_PX,
   PANEL_HEIGHT_PX,
+  PANEL_HEADER_PX,
+  PANEL_ROW_PX,
 } from './sidebar.config';
 
 @Component({
@@ -29,7 +30,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'dismissSidebarOnEscape()',
-    '(window:resize)': 'closeOnResize()',
+    '(window:resize)': 'dismissPanel()',
     '(document:click)': 'dismissSidebarOnOutsideClick($event)',
   },
 })
@@ -44,13 +45,13 @@ export class SidebarComponent {
   readonly menuSelected = output<UserMenu>();
 
   readonly licenseManagerMenu = LICENSE_MANAGER_MENU;
-  readonly selectedModule = signal('');
-  readonly panelOpen = signal(false);
+  readonly panelModule = signal('');
   readonly panelTop = signal(0);
 
   readonly moduleScreens = computed(() => {
-    return this.menus().filter((menu) => menu.mainMenuName === this.selectedModule());
+    return this.menus().filter((menu) => menu.mainMenuName === this.panelModule());
   });
+  readonly panelOpen = computed(() => this.moduleScreens().length > 0);
 
   private readonly licenseMenus = computed(() => {
     const menus = new Map<string, UserMenu>();
@@ -61,19 +62,11 @@ export class SidebarComponent {
     return menus;
   });
   readonly shortcuts = computed(() =>
-    LICENSE_MANAGER_SHORTCUTS.map(({ letter, title, screen }) => ({
-      letter,
-      title,
-      menu: this.licenseMenus().get(screen),
-    })),
+    LICENSE_MANAGER_SHORTCUTS.flatMap(({ letter, title, screen }) => {
+      const menu = this.licenseMenus().get(screen);
+      return menu ? [{ letter, title, menu }] : [];
+    }),
   );
-
-  constructor() {
-    effect(() => {
-      const menu = this.selectedMenu();
-      if (menu) this.selectedModule.set(menu.mainMenuName);
-    });
-  }
 
   getIcon(moduleName: string): string {
     const filename = MODULE_ICONS[moduleName] ?? DEFAULT_MODULE_ICON;
@@ -86,33 +79,30 @@ export class SidebarComponent {
     if (!sidebar) {
       return;
     }
-
-    const buttonTop = button.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
-    const lowestTop = Math.max(0, sidebar.clientHeight - PANEL_HEIGHT_PX - PANEL_BOTTOM_GAP_PX);
-    this.panelTop.set(Math.max(0, Math.min(buttonTop, lowestTop)));
-    this.panelTrigger = button;
-
-    if (this.selectedModule() === moduleName) {
-      this.panelOpen.update((open) => !open);
-    } else {
-      this.selectedModule.set(moduleName);
-      this.panelOpen.set(true);
-    }
-  }
-
-  selectSidebarReport(menu: UserMenu | undefined): void {
-    if (!menu) {
+    if (this.panelModule() === moduleName) {
+      this.closePanel();
       return;
     }
 
-    this.selectedModule.set(menu.mainMenuName);
+    this.panelModule.set(moduleName);
+    const desiredHeight = Math.min(
+      PANEL_HEIGHT_PX,
+      PANEL_HEADER_PX + this.moduleScreens().length * PANEL_ROW_PX,
+    );
+    const buttonTop = button.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+    const lowestTop = Math.max(0, sidebar.clientHeight - desiredHeight - PANEL_BOTTOM_GAP_PX);
+    this.panelTop.set(Math.max(0, Math.min(buttonTop, lowestTop)));
+    this.panelTrigger = button;
+  }
+
+  selectSidebarReport(menu: UserMenu): void {
     this.menuSelected.emit(menu);
-    this.closePanel();
+    if (this.panelOpen()) this.closePanel();
   }
 
   closePanel(): void {
-    this.panelOpen.set(false);
     this.panelTrigger?.focus();
+    this.dismissPanel();
   }
 
   dismissSidebarOnEscape(): void {
@@ -121,13 +111,14 @@ export class SidebarComponent {
     }
   }
 
-  closeOnResize(): void {
-    this.panelOpen.set(false);
+  dismissPanel(): void {
+    this.panelModule.set('');
+    this.panelTrigger = undefined;
   }
 
   dismissSidebarOnOutsideClick(event: MouseEvent): void {
     if (!(event.target instanceof Node) || !this.element.nativeElement.contains(event.target)) {
-      this.panelOpen.set(false);
+      this.dismissPanel();
     }
   }
 }

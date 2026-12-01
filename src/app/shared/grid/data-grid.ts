@@ -197,8 +197,10 @@ export class DataGrid<T> {
   readonly loading = input(false);
 
   readonly emptyText = input('');
+  readonly trackDisplayedRows = input(false);
 
   readonly rowCount = output<string>();
+  readonly displayedRows = output<T[]>();
 
   readonly filtersCleared = output<void>();
 
@@ -263,9 +265,16 @@ export class DataGrid<T> {
   }
 
   protected countRows({ api }: ModelUpdatedEvent<T>): void {
-    this.rowCount.emit(
-      rowCountText(api.getDisplayedRowCount(), this.rows().length, api.isAnyFilterPresent()),
-    );
+    const displayedCount = api.getDisplayedRowCount();
+    this.rowCount.emit(rowCountText(displayedCount, this.rows().length, api.isAnyFilterPresent()));
+    if (this.trackDisplayedRows()) {
+      const rows: T[] = [];
+      for (let index = 0; index < displayedCount; index++) {
+        const data = api.getDisplayedRowAtIndex(index)?.data;
+        if (data !== undefined) rows.push(data);
+      }
+      this.displayedRows.emit(rows);
+    }
   }
 
   protected onRowDoubleClicked({ data }: RowDoubleClickedEvent<T>): void {

@@ -125,11 +125,6 @@
   font-weight: 600;
   border-color: #34435b;
   background: #223249;
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
 }
 
 @media (max-height: 540px) {

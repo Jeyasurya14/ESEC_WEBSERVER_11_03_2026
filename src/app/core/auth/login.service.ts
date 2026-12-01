@@ -110,7 +110,15 @@ export class LoginService {
 
     this.allowedMenus.set(menus);
     this.currentUser.set(user);
+    if (loginType !== 'ADMIN') void this.loadPersonalMenus(userId, loginAttemptId);
     return true;
+  }
+
+  private async loadPersonalMenus(userId: string, sessionVersion: number): Promise<void> {
+    const personalMenus = await this.menuService.loadPersonalMenus(userId);
+    if (personalMenus.length && this.sessionVersion === sessionVersion) {
+      this.allowedMenus.update((menus) => [...menus, ...personalMenus]);
+    }
   }
 
   private authenticate(

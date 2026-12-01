@@ -1,6 +1,6 @@
 import { ColDef } from 'ag-grid-community';
 import { sqlString } from '../../../core/api/api.service';
-import { formatDate, formatSqlDate } from '../../../shared/dates';
+import { formatDate, formatSqlDate } from '../../../shared/utils/dates';
 import { BandLimits } from '../../../shared/filters/usage-band-filter';
 import {
   Column,

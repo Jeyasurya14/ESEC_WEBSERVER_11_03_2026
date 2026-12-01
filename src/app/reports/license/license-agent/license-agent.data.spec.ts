@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { defaultPeriod, licenseAgentCall, licenseAgentColumns } from './license-agent.data';
+import { defaultLicensePeriod } from '../shared/report-helpers';
+import { licenseAgentCall, licenseAgentColumns } from './license-agent.data';
 
 describe('License and Agent Combined data rules', () => {
   it('calls r_license_agent_sw with the software, period and working hours', () => {
@@ -9,7 +10,7 @@ describe('License and Agent Combined data rules', () => {
   });
 
   it('defaults to the last 30 days, today included', () => {
-    const { startDate, endDate } = defaultPeriod(new Date(2026, 9, 30));
+    const { startDate, endDate } = defaultLicensePeriod(new Date(2026, 9, 30));
     expect(startDate).toEqual(new Date(2026, 9, 1));
     expect(endDate).toEqual(new Date(2026, 9, 30));
   });

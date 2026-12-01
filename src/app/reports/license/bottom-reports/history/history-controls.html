@@ -1,0 +1,38 @@
+<div class="analysis-controls" role="group" aria-label="History controls and totals">
+  <label
+    >Reduction
+    <input
+      type="number"
+      min="1"
+      step="1"
+      [value]="reduction()"
+      (change)="changeAnalysisNumber('reduction', $event)"
+    />
+  </label>
+  <label
+    >Percentile
+    <input
+      type="number"
+      min="0"
+      max="100"
+      step="1"
+      [value]="percentile()"
+      (change)="changeAnalysisNumber('percentile', $event)"
+    />
+  </label>
+  <span>X-axis Count: {{ formatNumber(historyLevelCount()) }}</span>
+  @if (data().loading()) {
+    <span role="status">Loading point totals.</span>
+  } @else if (data().error()) {
+    <span role="alert">{{ data().error() }}</span>
+    <button type="button" class="action" (click)="retry.emit()">Retry totals</button>
+  } @else {
+    <span class="history-total">Total Data Points: {{ formatNumber(historySummary().total) }}</span>
+    <span class="history-total"
+      >100% Utilized Points: {{ formatNumber(historySummary().utilized) }}</span
+    >
+    <span class="history-total"
+      >Percentage of 100%: {{ formatNumber(historySummary().percentage) }}%</span
+    >
+  }
+</div>

@@ -1,0 +1,109 @@
+<header class="directory-header">
+  <div class="directory-heading">
+    <span
+      class="app-icon"
+      style="--icon-url: url('assets/icons/flaticon/applications.svg')"
+      aria-hidden="true"
+    ></span>
+    <h1>ESEC Menu</h1>
+  </div>
+  <label class="directory-search">
+    <span
+      class="app-icon"
+      style="--icon-url: url('assets/icons/flaticon/search.svg')"
+      aria-hidden="true"
+    ></span>
+    <input
+      #searchBox
+      type="search"
+      aria-label="Search reports and modules"
+      placeholder="Search reports and modules"
+      autocomplete="off"
+      [value]="search()"
+      (input)="search.set(inputValue($event)); reports.scrollTop = 0"
+    />
+  </label>
+</header>
+
+<div class="directory-body">
+  @if (groups().length) {
+    <nav class="directory-modules" aria-label="Report modules">
+      <h2>Modules</h2>
+      <ul>
+        <li>
+          <button
+            type="button"
+            [attr.aria-pressed]="!selectedModule()"
+            (click)="selectedModule.set(''); reports.scrollTop = 0"
+          >
+            <span
+              class="app-icon"
+              style="--icon-url: url('assets/icons/flaticon/applications.svg')"
+              aria-hidden="true"
+            ></span>
+            All modules
+          </button>
+        </li>
+        @for (group of groups(); track group.module) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="selectedModule() === group.module"
+              (click)="selectedModule.set(group.module); reports.scrollTop = 0"
+            >
+              <span class="app-icon" [style.--icon-url]="group.icon" aria-hidden="true"></span>
+              {{ group.module }}
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="directory-module-picker">
+      <select
+        aria-label="Filter by module"
+        [value]="selectedModule()"
+        (change)="selectedModule.set(inputValue($event)); reports.scrollTop = 0"
+      >
+        <option value="">All modules</option>
+        @for (group of groups(); track group.module) {
+          <option [value]="group.module">{{ group.module }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div #reports class="directory-viewport" role="region" aria-label="Reports" tabindex="0">
+    @for (group of results(); track group.module) {
+      <section class="directory-group">
+        <h2>{{ group.module }}</h2>
+        <ul>
+          @for (screen of group.screens; track screen.subMenuName) {
+            <li>
+              <button type="button" (click)="openReport()(screen)">
+                <span class="screen-name">{{ screen.subMenuName }}</span>
+                <span class="screen-arrow" aria-hidden="true"></span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="directory-empty">
+        @if (groups().length) {
+          <p role="status">No matching reports.</p>
+          <button
+            type="button"
+            (click)="
+              search.set(''); selectedModule.set(''); reports.scrollTop = 0; searchBox.focus()
+            "
+          >
+            Clear filters
+          </button>
+        } @else {
+          <p role="status">No reports are available for this account.</p>
+        }
+      </div>
+    }
+  </div>
+</div>

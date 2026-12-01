@@ -38,8 +38,10 @@
   }
 }
 
-.spinning .app-icon {
-  animation: refresh-spin 0.8s linear infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .spinning .app-icon {
+    animation: refresh-spin 0.8s linear infinite;
+  }
 }
 
 @keyframes refresh-spin {

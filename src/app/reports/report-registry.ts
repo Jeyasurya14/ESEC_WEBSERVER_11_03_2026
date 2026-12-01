@@ -15,6 +15,23 @@ export class ReportPlaceholderComponent {
 }
 
 const REPORT_ENTRIES: ReadonlyArray<[string, () => Promise<Type<unknown>>]> = [
+  ...['Server', 'Feature', 'Division', 'Department', 'Group'].map(
+    (screen): [string, () => Promise<Type<unknown>>] => [
+      `MY REPORTS/${screen}`,
+      () => import('./my-reports/my-license-report').then(({ MyLicenseReport }) => MyLicenseReport),
+    ],
+  ),
+  ...['Configuration', 'Division', 'Department'].map(
+    (screen): [string, () => Promise<Type<unknown>>] => [
+      `DASHBOARD/${screen}`,
+      () =>
+        import('./dashboard/dashboard-license').then(({ DashboardLicense }) => DashboardLicense),
+    ],
+  ),
+  ...['Agent (Linux)', 'Agent (Windows)'].map((screen): [string, () => Promise<Type<unknown>>] => [
+    `DASHBOARD/${screen}`,
+    () => import('./dashboard/dashboard-agent').then(({ DashboardAgent }) => DashboardAgent),
+  ]),
   [
     'LICENSE/Organization',
     () =>
@@ -114,21 +131,43 @@ assertNoDuplicateReportKeys(REPORT_ENTRIES);
 
 const RELOADED_AFTER_LOAD_FAILURE = 'esec:reloaded-after-report-load-failure';
 
+export function hasReport(menu: UserMenu): boolean {
+  return REPORT_LOADERS.has(reportKey(menu));
+}
+
 export async function loadReport(menu: UserMenu): Promise<Type<unknown>> {
-  const reportLoader = REPORT_LOADERS.get(`${menu.mainMenuName}/${menu.subMenuName}`);
+  const reportLoader = REPORT_LOADERS.get(reportKey(menu));
   if (!reportLoader) {
     return ReportPlaceholderComponent;
   }
 
+  let component: Type<unknown>;
   try {
-    const component = await reportLoader();
-    sessionStorage.removeItem(RELOADED_AFTER_LOAD_FAILURE);
-    return component;
+    component = await reportLoader();
   } catch (error) {
+    reloadOnce();
+    throw error;
+  }
+
+  try {
+    sessionStorage.removeItem(RELOADED_AFTER_LOAD_FAILURE);
+  } catch {
+    // Browser storage is optional once the component has loaded.
+  }
+  return component;
+}
+
+function reportKey(menu: UserMenu): string {
+  return `${menu.mainMenuName}/${menu.subMenuName}`;
+}
+
+function reloadOnce(): void {
+  try {
     if (!sessionStorage.getItem(RELOADED_AFTER_LOAD_FAILURE)) {
       sessionStorage.setItem(RELOADED_AFTER_LOAD_FAILURE, 'true');
       window.location.reload();
     }
-    throw error;
+  } catch {
+    // Without a saved marker a reload could repeat indefinitely.
   }
 }

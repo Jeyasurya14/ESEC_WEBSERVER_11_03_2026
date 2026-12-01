@@ -52,12 +52,40 @@ describe('Gauge', () => {
     const { element, fixture } = render(50);
     await fixture.whenStable();
     expect(element.querySelector('.highcharts-series.highcharts-gauge-series')).not.toBeNull();
+    expect(element.querySelector('.highcharts-dial')?.getAttribute('fill')).toBe('#10b981');
+    expect(element.querySelector('.highcharts-pivot')?.getAttribute('fill')).toBe('#10b981');
     fixture.componentInstance.percent.set(85);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(element.querySelector('.gauge-value')?.textContent).toBe('85%');
+    expect(element.querySelector('.highcharts-dial')?.getAttribute('fill')).toBe('#ef4444');
+    expect(element.querySelector('.highcharts-pivot')?.getAttribute('fill')).toBe('#ef4444');
     expect(element.querySelector('svg.highcharts-root')).not.toBeNull();
     expect(element.querySelector('svg.highcharts-root')?.getAttribute('height')).toBe('168');
+  });
+
+  it('colors the thin scale arc and its labels using the configured ranges', async () => {
+    const { element, fixture } = render(50);
+    await fixture.whenStable();
+
+    expect(element.querySelector('.highcharts-axis-line')?.getAttribute('stroke-width')).toBe('2');
+    expect(element.querySelector('.highcharts-tick')?.getAttribute('stroke-width')).toBe('2');
+    const arcs = Array.from(element.querySelectorAll('.highcharts-plot-band'));
+    expect(arcs.map((arc) => arc.getAttribute('stroke'))).toEqual([
+      '#10b981',
+      '#f59e0b',
+      '#ef4444',
+    ]);
+    expect(arcs.map((arc) => arc.getAttribute('stroke-width'))).toEqual(['2', '2', '2']);
+
+    const labels = Array.from(
+      element.querySelectorAll<SVGTSpanElement>('.highcharts-yaxis-labels tspan'),
+    );
+    const labelFill = (value: string) =>
+      labels.find((label) => label.textContent === value)?.style.fill;
+    expect(labelFill('40')).toContain('rgb(16, 185, 129)');
+    expect(labelFill('60')).toContain('rgb(245, 158, 11)');
+    expect(labelFill('80')).toContain('rgb(239, 68, 68)');
   });
 
   it('defers hidden tiles until they enter the viewport and cleans up the observer', async () => {

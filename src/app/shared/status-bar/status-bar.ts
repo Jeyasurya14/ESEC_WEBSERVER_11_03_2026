@@ -1,4 +1,4 @@
-import { inputValue } from '../input-value';
+import { inputValue } from '../utils/input-value';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,7 +18,7 @@ import {
 } from '../../core/preferences/user-preferences.service';
 import { BrowserStorage, StorageKey } from '../../core/storage/browser-storage.service';
 import { TabService } from '../../features/tabs/tab.service';
-import { formatDate } from '../dates';
+import { formatDate } from '../utils/dates';
 import { RangeFilter } from '../filters/range-filter';
 import { assertNever, hasKey } from '../../core/utils/data';
 import { RefreshButton } from '../refresh-button/refresh-button';
@@ -32,7 +32,7 @@ import {
   validParameter,
   validReportDates,
   validReportTimes,
-} from './report-controls';
+} from '../report-state/report-controls';
 
 @Component({
   selector: 'app-status-bar',
@@ -110,7 +110,7 @@ export class StatusBar {
   protected changeParameter(fieldName: ReportParameterKey, value: string): void {
     this.draftParameters.update((draftValues) => ({
       ...draftValues,
-      [fieldName]: value.trim() ? Number(value) : NaN,
+      [fieldName]: value.trim() ? Number(value) : Number.NaN,
     }));
   }
 

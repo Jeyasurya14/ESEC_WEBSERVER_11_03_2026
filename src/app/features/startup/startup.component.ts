@@ -15,7 +15,7 @@ import { evaluateLicense } from '../../core/license/license-check';
 import { LoginService } from '../../core/auth/login.service';
 import { APP_VERSION } from '../../core/app-version';
 import { BrowserStorage, StorageKey } from '../../core/storage/browser-storage.service';
-import { formatDate } from '../../shared/dates';
+import { formatDate } from '../../shared/utils/dates';
 
 type StartupState =
   | { kind: 'connecting' }

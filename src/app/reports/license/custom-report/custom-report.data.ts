@@ -1,7 +1,7 @@
 import { literal } from '../../../core/utils/data';
 import { sqlString } from '../../../core/api/api.service';
-import { percentile } from '../../../shared/percentile';
-import { LicenseRecord, serverDate } from '../report-helpers';
+import { percentile } from '../../../shared/utils/percentile';
+import { LicenseRecord, serverDate } from '../shared/report-helpers';
 
 export interface ReportFeature {
   sw: string;

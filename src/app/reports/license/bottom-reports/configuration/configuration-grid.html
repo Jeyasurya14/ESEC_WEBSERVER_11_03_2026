@@ -1,0 +1,48 @@
+<div class="report-toolbar" role="toolbar" aria-label="Configuration detail filters">
+  <span>{{ configuration() }}</span>
+  <app-search-filter [(text)]="search" />
+  <label class="filter">
+    <span class="filter-label">From</span>
+    <input type="date" [value]="start()" (change)="start.set(inputValue($event))" />
+  </label>
+  <label class="filter">
+    <span class="filter-label">To</span>
+    <input type="date" [value]="end()" (change)="end.set(inputValue($event))" />
+  </label>
+  @if (view() === 'user') {
+    <label class="filter">
+      <span class="filter-label">Period</span>
+      <select [value]="period()" (change)="changePeriod(inputValue($event))">
+        @for (choice of periods; track choice) {
+          <option [value]="choice">{{ periodLabels[choice] }}</option>
+        }
+      </select>
+    </label>
+  } @else {
+    <label class="filter">
+      <span class="filter-label">Percentile</span>
+      <input
+        type="number"
+        min="0"
+        max="100"
+        [value]="percentile()"
+        (change)="changePercentile(inputValue($event))"
+      />
+    </label>
+    <label class="filter">
+      <span class="filter-label">Group by</span>
+      <select [value]="grouping()" (change)="grouping.set(inputValue($event) === 'c' ? 'c' : 'p')">
+        <option value="p">Feature</option>
+        <option value="c">Server and feature</option>
+      </select>
+    </label>
+  }
+</div>
+<app-data-grid
+  [rows]="rows()"
+  [columns]="columns()"
+  [search]="search()"
+  [loading]="loading()"
+  [emptyText]="error()"
+  (filtersCleared)="search.set('')"
+/>

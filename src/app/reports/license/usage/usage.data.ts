@@ -1,6 +1,6 @@
 import { sqlString } from '../../../core/api/api.service';
 import { featureGroupParam } from '../../../shared/filters/feature-group-filter';
-import { LicenseRecord, serverDate } from '../report-helpers';
+import { LicenseRecord, serverDate } from '../shared/report-helpers';
 
 export type UsageView = 'Summary' | 'Matrix Sw Svr Ftr' | 'Matrix Sw Svr' | 'Matrix Sw';
 export type MatrixGroup = 'division' | 'department' | 'group' | 'cluster';

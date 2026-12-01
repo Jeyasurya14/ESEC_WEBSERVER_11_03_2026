@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../core/api/api.service';
+import { ReportSettingsService } from '../shared/report-state/report-settings.service';
 import { Organization } from './license/organization/organization';
 import {
   REPORT_LOADERS,
@@ -59,7 +60,11 @@ describe('report registry', () => {
       post: () => NEVER,
     };
     TestBed.configureTestingModule({
-      providers: [TabService, { provide: ApiService, useValue: silentServer }],
+      providers: [
+        TabService,
+        ReportSettingsService,
+        { provide: ApiService, useValue: silentServer },
+      ],
     });
 
     const [mainMenuName, subMenuName] = key.split('/');
@@ -99,8 +104,8 @@ describe('recovering from a report that fails to load', () => {
 
   afterEach(() => {
     REPORT_LOADERS.delete(`${brokenMenu.mainMenuName}/${brokenMenu.subMenuName}`);
-    sessionStorage.clear();
     vi.unstubAllGlobals();
+    sessionStorage.clear();
   });
 
   it('reloads once on the first failure, but not again on a second one', async () => {
@@ -121,5 +126,21 @@ describe('recovering from a report that fails to load', () => {
 
     expect(component).toBe(Organization);
     expect(sessionStorage.getItem(RELOAD_MARKER)).toBeNull();
+  });
+
+  it('opens a registered report when the browser blocks session storage', async () => {
+    vi.stubGlobal('sessionStorage', undefined);
+
+    const component = await loadReport({ mainMenuName: 'LICENSE', subMenuName: 'Organization' });
+    expect(component).toBe(Organization);
+  });
+
+  it('preserves the original load error and avoids reloads when storage is unavailable', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    vi.stubGlobal('sessionStorage', undefined);
+
+    await expect(loadReport(brokenMenu)).rejects.toThrow('chunk failed to load');
+    expect(reload).not.toHaveBeenCalled();
   });
 });

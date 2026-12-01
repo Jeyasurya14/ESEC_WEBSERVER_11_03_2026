@@ -1,5 +1,5 @@
 import { isRecord } from '../../../core/utils/data';
-import type { DropdownOption } from '../../../shared/dropdown/dropdown';
+import type { DropdownOption } from '../../../shared/filters/dropdown';
 import { ReportFeature, featureId } from './custom-report.data';
 
 const SELECTED_FLAGS = new Set(['FT', 'SV', 'Y']);

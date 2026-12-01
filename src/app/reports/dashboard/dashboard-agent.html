@@ -1,0 +1,69 @@
+@if (summary.error(); as error) {
+  <div class="report-toolbar">
+    <span role="alert">{{ error }}</span>
+    <button type="button" class="action" (click)="refresh()">Retry</button>
+  </div>
+} @else if (counts().length > 0) {
+  <dl class="agent-counts" aria-label="Agent totals">
+    @for (count of counts(); track count.label) {
+      <div>
+        <dt>{{ count.label }}</dt>
+        <dd>{{ count.value }}</dd>
+      </div>
+    }
+  </dl>
+}
+
+<app-report-action-bar
+  [actions]="inventoryTabs()"
+  [activeId]="selectedTab().id"
+  label="Agent inventory"
+  (actionSelected)="selectInventory($event)"
+/>
+<div class="report-toolbar" role="toolbar" aria-label="Inventory filters">
+  <app-search-filter [(text)]="search" />
+  @if (computerTab()) {
+    <label class="filter">
+      <span class="filter-label">Last collected</span>
+      <select [value]="collectionFilter()" (change)="changeCollectionFilter(inputValue($event))">
+        <option value="all">All</option>
+        <option value="30">30 days ago or earlier</option>
+        <option value="60">60 days ago or earlier</option>
+        <option value="custom">Before a date</option>
+      </select>
+    </label>
+    @if (collectionFilter() === 'custom') {
+      <label class="filter">
+        <span class="filter-label">Before</span>
+        <input
+          type="date"
+          [value]="collectionDate()"
+          (change)="collectionDate.set(inputValue($event))"
+        />
+      </label>
+    }
+  }
+</div>
+<app-data-grid
+  [rows]="rows()"
+  [columns]="columns()"
+  [search]="search()"
+  [loading]="inventory.loading()"
+  [emptyText]="inventory.error()"
+  (filtersCleared)="search.set('')"
+/>
+@if (detailSelection(); as selected) {
+  <div class="report-toolbar" role="toolbar" aria-label="Inventory detail filters">
+    <span>{{ selected.title }}</span>
+    <app-search-filter [(text)]="detailSearch" />
+    <button type="button" class="action" (click)="detailSelection.set(null)">Close details</button>
+  </div>
+  <app-data-grid
+    [rows]="detail.rows()"
+    [columns]="detailColumns()"
+    [search]="detailSearch()"
+    [loading]="detail.loading()"
+    [emptyText]="detail.error()"
+    (filtersCleared)="detailSearch.set('')"
+  />
+}

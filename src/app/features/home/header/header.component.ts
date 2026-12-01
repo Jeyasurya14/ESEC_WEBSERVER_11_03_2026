@@ -28,6 +28,7 @@ export class HeaderComponent {
   readonly showSettings = input(false);
   readonly sidebarVisible = input(true);
   readonly toggleSidebar = output<void>();
+  readonly directoryRequested = output<void>();
   readonly actionSelected = output<string>();
   readonly logoutRequested = output<void>();
   readonly profileOpen = signal(false);

@@ -1,8 +1,8 @@
 import { literal } from '../../core/utils/data';
 import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
 import { sqlString } from '../../core/api/api.service';
-import { Dropdown, DropdownOption } from '../dropdown/dropdown';
-import { MONTHS, monthIndex } from '../dates';
+import { Dropdown, DropdownOption } from './dropdown';
+import { MONTHS, monthIndex } from '../utils/dates';
 
 export type ReportRange =
   | { kind: 'days'; days: string }
