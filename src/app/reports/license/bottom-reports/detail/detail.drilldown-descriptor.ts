@@ -57,8 +57,10 @@ export const detailDrilldown: DrilldownDescriptor = {
     ) {
       return false; // owned by departmentDrilldown in that case
     }
-    const allowed = context.configuration ? CONFIGURATION_ACTIONS : LICENSE_ACTIONS[context.scope];
-    return (allowed as readonly string[]).includes(context.id);
+    const allowed: readonly string[] = context.configuration
+      ? CONFIGURATION_ACTIONS
+      : LICENSE_ACTIONS[context.scope];
+    return allowed.includes(context.id);
   },
   load: async (context) => {
     const { id, tile, scope, range, settings, configuration, inheritRange } = context;

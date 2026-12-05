@@ -218,11 +218,13 @@ describe('Bottom report components through their shared renderers', () => {
     expect(view!.inputs['rows']).toEqual([row]);
   });
 
-  it.each([
-    ['compare', async () => (await import('./configuration/configuration-comparison')).ConfigurationComparison],
-    ['user', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
-    ['percentile', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
-  ] as const)('opens %s in configuration mode', async (action, expectedComponent) => {
+  it.each(
+    literal([
+      ['compare', async () => (await import('./configuration/configuration-comparison')).ConfigurationComparison],
+      ['user', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
+      ['percentile', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
+    ]),
+  )('opens %s in configuration mode', async (action, expectedComponent) => {
     const view = await loadLicenseDrilldown(action, {
       scope: 'organization',
       tile: { title: 'CAD', row, percent: 72, stats: [] },

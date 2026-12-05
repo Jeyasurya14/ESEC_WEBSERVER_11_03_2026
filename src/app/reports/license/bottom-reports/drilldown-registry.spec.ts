@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ALL_DRILLDOWN_DESCRIPTORS } from './drilldown-registry';
 import type { LicenseActionId } from './license-actions';
+import type { LicenseScope } from '../shared/grouped-reports';
 
 const fixtureRow = organizationRow({ server: 'srv', lic: 'CAD', lic_name: 'CAD Feature', sw: 'CAD' });
 const fixtureTile = { title: 'CAD', row: fixtureRow, percent: 72, stats: [] };
@@ -19,14 +20,14 @@ const fixtureSettings = reportSettings({
   departmentLabel: 'Department',
 });
 
-const SCOPES = ['organization', 'division', 'department', 'group'] as const;
-const INHERIT_RANGE = [undefined, false, true] as const;
+const SCOPES: readonly LicenseScope[] = ['organization', 'division', 'department', 'group'];
+const INHERIT_RANGE: readonly (boolean | undefined)[] = [undefined, false, true];
 
 describe('ALL_DRILLDOWN_DESCRIPTORS', () => {
   it('has at most one descriptor matching any (scope, configuration, inheritRange, id)', () => {
-    const allIds = [
+    const allIds: LicenseActionId[] = [
       ...new Set(ALL_DRILLDOWN_DESCRIPTORS.flatMap((descriptor) => descriptor.ids)),
-    ] as LicenseActionId[];
+    ];
     for (const scope of SCOPES) {
       for (const configuration of [undefined, 'Some Config']) {
         for (const inheritRange of INHERIT_RANGE) {

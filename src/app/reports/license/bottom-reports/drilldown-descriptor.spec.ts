@@ -11,7 +11,7 @@ const baseContext: LicenseDrilldownContext = {
   range: { startDate: new Date(2026, 10, 1), endDate: new Date(2026, 10, 15), workingDaysOnly: true },
   settings,
 };
-const view: LicenseDrilldownView = { component: class {} as never, inputs: {} };
+const view: LicenseDrilldownView = { component: class {}, inputs: {} };
 
 describe('actionsForScope', () => {
   it('flattens matching descriptors in order, by scope', () => {
