@@ -97,6 +97,33 @@ describe('License bottom report destinations', () => {
       initialRange: reportRange,
     });
   });
+
+  it('opens the plain Department grid for division scope with inheritRange explicitly false, same as when it is unset', async () => {
+    const view = await loadLicenseDrilldown('department', {
+      ...context,
+      scope: 'division',
+      inheritRange: false,
+    });
+    expect(view!.inputs).toEqual({
+      view: 'department',
+      row,
+      range: context.range,
+      settings: context.settings,
+      scope: 'division',
+    });
+  });
+
+  it('ignores inheritRange: true at organization scope and opens the Department breakdown page without parentDivision', async () => {
+    const view = await loadLicenseDrilldown('department', {
+      ...context,
+      scope: 'organization',
+      inheritRange: true,
+    });
+    const component = reflectComponentType(view!.component)!;
+    expect(component.selector).toBe('app-license-department');
+    expect(view!.inputs).not.toHaveProperty('parentDivision');
+  });
+
   it.each(routes)(
     'loads %s / %s with valid component input names and intact row identity',
     async (scope, action) => {
