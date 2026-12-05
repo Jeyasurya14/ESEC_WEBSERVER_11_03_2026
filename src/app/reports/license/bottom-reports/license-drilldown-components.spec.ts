@@ -218,6 +218,22 @@ describe('Bottom report components through their shared renderers', () => {
     expect(view!.inputs['rows']).toEqual([row]);
   });
 
+  it.each([
+    ['compare', async () => (await import('./configuration/configuration-comparison')).ConfigurationComparison],
+    ['user', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
+    ['percentile', async () => (await import('./configuration/configuration-grid')).ConfigurationGrid],
+  ] as const)('opens %s in configuration mode', async (action, expectedComponent) => {
+    const view = await loadLicenseDrilldown(action, {
+      scope: 'organization',
+      tile: { title: 'CAD', row, percent: 72, stats: [] },
+      rows: [row],
+      settings,
+      range: { startDate: new Date(2026, 10, 1), endDate: new Date(2026, 10, 15), workingDaysOnly: true },
+      configuration: 'My Config',
+    });
+    expect(view!.component).toBe(await expectedComponent());
+  });
+
   it.each(literal(['division', 'department', 'reservation']))(
     'preserves the parent calendar period when opening %s',
     async (action) => {

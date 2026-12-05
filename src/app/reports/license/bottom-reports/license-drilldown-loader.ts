@@ -1,7 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { hasKey } from '../../../core/utils/data';
 import { OrganizationRow } from '../organization/organization.data';
-import { DrilldownRange } from './drilldown-range';
 import { CONFIGURATION_ACTIONS, LICENSE_ACTIONS, LicenseActionId } from './license-actions';
 import { ALL_DRILLDOWN_DESCRIPTORS } from './drilldown-registry';
 import { resolveDrilldown } from './drilldown-descriptor';
@@ -35,13 +34,10 @@ export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, conte
   const view = supported.find((id) => id === action);
   if (!view) return null;
 
-  // Bundle is owned by its descriptor; reaching here means it did not match (e.g. no rows).
+  // Bundle and configuration-mode views are owned by their descriptors; reaching here for
+  // `compare`/`user`/`percentile` means configuration mode is not active.
   if (view === 'bundle') return null;
   if (!tile) return null;
-  const configurationView = configuration
-    ? await loadConfigurationView(view, configuration, range)
-    : null;
-  if (configurationView) return configurationView;
 
   if (view === 'summary') {
     return {
@@ -79,26 +75,6 @@ export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, conte
     inputs: scopedInputs,
   };
 };
-
-async function loadConfigurationView(
-  view: LicenseActionId,
-  configuration: string,
-  range: DrilldownRange,
-): Promise<LicenseDrilldownView | null> {
-  if (view === 'compare') {
-    return {
-      component: (await import('./configuration/configuration-comparison')).ConfigurationComparison,
-      inputs: { configuration, range },
-    };
-  }
-  if (view === 'user' || view === 'percentile') {
-    return {
-      component: (await import('./configuration/configuration-grid')).ConfigurationGrid,
-      inputs: { configuration, range, view },
-    };
-  }
-  return null;
-}
 
 async function loadBreakdownView(
   view: LicenseActionId,
