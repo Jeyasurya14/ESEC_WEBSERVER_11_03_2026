@@ -1,27 +1,13 @@
-import { InjectionToken, Type } from '@angular/core';
+import { InjectionToken } from '@angular/core';
 import { hasKey } from '../../../core/utils/data';
-import { ReportRange } from '../../../shared/filters/range-filter';
-import { ReportSettings } from '../../../shared/report-state/report-settings.service';
-import { LicenseScope } from '../shared/grouped-reports';
-import { OrganizationRow, OrganizationTile } from '../organization/organization.data';
+import { OrganizationRow } from '../organization/organization.data';
 import { DrilldownRange } from './drilldown-range';
 import { CONFIGURATION_ACTIONS, LICENSE_ACTIONS, LicenseActionId } from './license-actions';
+import { ALL_DRILLDOWN_DESCRIPTORS } from './drilldown-registry';
+import { resolveDrilldown } from './drilldown-descriptor';
+import type { LicenseDrilldownContext, LicenseDrilldownView } from './drilldown-descriptor';
 
-export interface LicenseDrilldownContext {
-  scope: LicenseScope;
-  tile: OrganizationTile | null;
-  rows: OrganizationRow[];
-  range: DrilldownRange;
-  settings: ReportSettings;
-  reportRange?: ReportRange;
-  configuration?: string;
-  inheritRange?: boolean;
-}
-
-export interface LicenseDrilldownView {
-  component: Type<unknown>;
-  inputs: Record<string, unknown>;
-}
+export type { LicenseDrilldownContext, LicenseDrilldownView };
 
 export type LicenseDrilldownLoader = (
   action: LicenseActionId,
@@ -41,6 +27,9 @@ const BREAKDOWN_REPORTS = {
 };
 
 export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, context) => {
+  const resolved = resolveDrilldown(ALL_DRILLDOWN_DESCRIPTORS, action, context);
+  if (resolved) return resolved;
+
   const { scope, tile, rows, range, settings, configuration, inheritRange } = context;
   const supported = configuration ? CONFIGURATION_ACTIONS : LICENSE_ACTIONS[scope];
   const view = supported.find((id) => id === action);
