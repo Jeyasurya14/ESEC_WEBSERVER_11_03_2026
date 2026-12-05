@@ -1,6 +1,4 @@
 import { InjectionToken } from '@angular/core';
-import { hasKey } from '../../../core/utils/data';
-import { OrganizationRow } from '../organization/organization.data';
 import { CONFIGURATION_ACTIONS, LICENSE_ACTIONS, LicenseActionId } from './license-actions';
 import { ALL_DRILLDOWN_DESCRIPTORS } from './drilldown-registry';
 import { resolveDrilldown } from './drilldown-descriptor';
@@ -12,18 +10,6 @@ export type LicenseDrilldownLoader = (
   action: LicenseActionId,
   context: LicenseDrilldownContext,
 ) => Promise<LicenseDrilldownView | null>;
-
-const BREAKDOWN_REPORTS = {
-  division: {
-    label: 'Division',
-    load: async () => (await import('../division/division')).Division,
-  },
-  department: {
-    label: 'Department',
-    load: async () => (await import('../department/department')).Department,
-  },
-  reservation: { label: 'Group', load: async () => (await import('../group/group')).Group },
-};
 
 export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, context) => {
   const resolved = resolveDrilldown(ALL_DRILLDOWN_DESCRIPTORS, action, context);
@@ -51,9 +37,6 @@ export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, conte
       },
     };
   }
-  const breakdownView = await loadBreakdownView(view, context, tile.row);
-  if (breakdownView) return breakdownView;
-
   const inputs = {
     view,
     row: tile.row,
@@ -75,28 +58,6 @@ export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, conte
     inputs: scopedInputs,
   };
 };
-
-async function loadBreakdownView(
-  view: LicenseActionId,
-  context: LicenseDrilldownContext,
-  parentRow: OrganizationRow,
-): Promise<LicenseDrilldownView | null> {
-  if (!hasKey(BREAKDOWN_REPORTS, view)) return null;
-  const { scope, reportRange, inheritRange } = context;
-  const parentDivision = scope === 'division' && view === 'department' && inheritRange;
-  if (scope !== 'organization' && !parentDivision) return null;
-
-  const breakdown = BREAKDOWN_REPORTS[view];
-  return {
-    component: await breakdown.load(),
-    inputs: {
-      parentRow,
-      initialRange: reportRange ?? { kind: 'days', days: '30' },
-      menu: { mainMenuName: 'License', subMenuName: breakdown.label },
-      ...(parentDivision ? { parentDivision: true } : {}),
-    },
-  };
-}
 
 export const LICENSE_DRILLDOWN_LOADER = new InjectionToken<LicenseDrilldownLoader>(
   'License drilldown loader',
