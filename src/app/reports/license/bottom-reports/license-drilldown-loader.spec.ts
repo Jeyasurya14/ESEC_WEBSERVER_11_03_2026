@@ -182,8 +182,27 @@ describe('License bottom report destinations', () => {
     expect(await loadLicenseDrilldown(action, { ...context, scope })).toBeNull();
   });
 
-  it('requires a selected row except for Bundle, which requires loaded rows', async () => {
-    expect(await loadLicenseDrilldown('history', { ...context, tile: null })).toBeNull();
+  const nonBundleActions = Object.keys(selectors)
+    .filter((id): id is LicenseActionId => hasKey(selectors, id))
+    .filter((id) => id !== 'bundle');
+
+  it.each(nonBundleActions)(
+    'requires a selected row for %s, except for Bundle, which requires loaded rows',
+    async (action) => {
+      expect(await loadLicenseDrilldown(action, { ...context, tile: null })).toBeNull();
+    },
+  );
+
+  it.each(CONFIGURATION_ACTIONS)(
+    'requires a selected row for Configuration %s too, even in configuration mode',
+    async (action) => {
+      expect(
+        await loadLicenseDrilldown(action, { ...context, tile: null, configuration: 'Design' }),
+      ).toBeNull();
+    },
+  );
+
+  it('requires loaded rows for Bundle instead of a selected row', async () => {
     expect(await loadLicenseDrilldown('bundle', { ...context, tile: null })).not.toBeNull();
     expect(await loadLicenseDrilldown('bundle', { ...context, rows: [] })).toBeNull();
   });

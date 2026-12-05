@@ -4,7 +4,7 @@ export const configurationDrilldown: DrilldownDescriptor = {
   ids: ['compare', 'user', 'percentile'],
   label: 'Configuration',
   scopes: ['configuration'],
-  matches: () => true,
+  matches: ({ tile }) => !!tile,
   load: async ({ id, configuration, range }) => {
     if (id === 'compare') {
       return {

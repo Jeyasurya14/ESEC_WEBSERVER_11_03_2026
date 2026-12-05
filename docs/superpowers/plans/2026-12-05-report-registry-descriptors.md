@@ -573,7 +573,7 @@ In `license-drilldown-loader.ts`, `loadLicenseDrilldown` becomes:
 export const loadLicenseDrilldown: LicenseDrilldownLoader = (action, context) =>
   resolveDrilldown(ALL_DRILLDOWN_DESCRIPTORS, action, context);
 ```
-where `ALL_DRILLDOWN_DESCRIPTORS` is the full list (`bundleDrilldown`, `configurationDrilldown`, `divisionDrilldown`, `departmentDrilldown`, `reservationDrilldown`, `detailDrilldown`). Delete `loadDetailOrGroupView`, `loadSummaryView`'s old location, and the top-of-function `supported.find(...)` legality check — legality is now `actionsForScope` filtering the action bar before a click can even happen, plus `matches()` at resolution time.
+where `ALL_DRILLDOWN_DESCRIPTORS` is the full list (`bundleDrilldown`, `configurationDrilldown`, `divisionDrilldown`, `departmentDrilldown`, `reservationDrilldown`, `detailDrilldown`). Delete `loadDetailOrGroupView`, `loadSummaryView`'s old location, and the top-of-function `supported.find(...)` legality check — legality is now `LICENSE_ACTIONS`/`CONFIGURATION_ACTIONS` in `license-actions.ts` filtering the action bar before a click can even happen, plus `matches()` at resolution time. (Historical note, added during the final branch-wide fix wave: `actionsForScope` was built here but never wired up as the action-bar filter — it was confirmed dead and deleted; `license-actions.ts`'s tables did that filtering job instead.)
 
 - [ ] **Step 5: Run the full drilldown suites**
 

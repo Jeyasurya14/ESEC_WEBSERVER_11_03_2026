@@ -24,21 +24,15 @@ export interface LicenseDrilldownView {
 
 export interface DrilldownDescriptor {
   ids: readonly LicenseActionId[];
-  label: string;
+  /**
+   * Documentation only - not read by anything. The action-bar button text comes from
+   * `LABELS` in `license-actions.ts`, which remains the permanent source of truth for
+   * display text. Set this if it helps a reader identify the descriptor at a glance.
+   */
+  label?: string;
   scopes: readonly (LicenseScope | 'configuration')[];
   matches(context: LicenseDrilldownContext & { id: LicenseActionId }): boolean;
   load(context: LicenseDrilldownContext & { id: LicenseActionId }): Promise<LicenseDrilldownView>;
-}
-
-export function actionsForScope(
-  descriptors: readonly DrilldownDescriptor[],
-  scope: LicenseScope,
-  configuration: boolean,
-): readonly LicenseActionId[] {
-  const effectiveScope = configuration ? 'configuration' : scope;
-  return descriptors
-    .filter((descriptor) => descriptor.scopes.includes(effectiveScope))
-    .flatMap((descriptor) => descriptor.ids);
 }
 
 export function resolveDrilldown(

@@ -56,16 +56,7 @@ const ALL_REPORT_DESCRIPTORS: readonly ReportDescriptor[] = [
   debugDataReport,
 ];
 
-export const REPORT_LOADERS = buildReportRegistry(ALL_REPORT_DESCRIPTORS, []);
-
-export function assertNoDuplicateReportKeys(reportEntries: ReadonlyArray<[string, unknown]>): void {
-  const uniqueReportKeys = new Set(reportEntries.map(([reportKey]) => reportKey));
-  if (uniqueReportKeys.size !== reportEntries.length) {
-    throw new Error(
-      'report-registry.ts registers the same report key twice - check REPORT_ENTRIES.',
-    );
-  }
-}
+export const REPORT_LOADERS = buildReportRegistry(ALL_REPORT_DESCRIPTORS);
 
 const RELOADED_AFTER_LOAD_FAILURE = 'esec:reloaded-after-report-load-failure';
 

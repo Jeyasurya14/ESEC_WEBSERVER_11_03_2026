@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { reportSettings } from '../../../../testing/report-fixtures';
-import { DrilldownDescriptor, actionsForScope, resolveDrilldown } from './drilldown-descriptor';
-import { LicenseDrilldownContext, LicenseDrilldownView } from './license-drilldown-loader';
+import {
+  DrilldownDescriptor,
+  LicenseDrilldownContext,
+  LicenseDrilldownView,
+  resolveDrilldown,
+} from './drilldown-descriptor';
 
 const settings = reportSettings();
 const baseContext: LicenseDrilldownContext = {
@@ -12,49 +16,6 @@ const baseContext: LicenseDrilldownContext = {
   settings,
 };
 const view: LicenseDrilldownView = { component: class {}, inputs: {} };
-
-describe('actionsForScope', () => {
-  it('flattens matching descriptors in order, by scope', () => {
-    const descriptors: DrilldownDescriptor[] = [
-      {
-        ids: ['summary'],
-        label: 'Summary',
-        scopes: ['organization', 'division'],
-        matches: () => true,
-        load: async () => view,
-      },
-      {
-        ids: ['bundle'],
-        label: 'Bundle',
-        scopes: ['organization'],
-        matches: () => true,
-        load: async () => view,
-      },
-    ];
-    expect(actionsForScope(descriptors, 'organization', false)).toEqual(['summary', 'bundle']);
-    expect(actionsForScope(descriptors, 'division', false)).toEqual(['summary']);
-  });
-
-  it('uses the configuration pseudo-scope instead of the real scope when configuration mode is on', () => {
-    const descriptors: DrilldownDescriptor[] = [
-      {
-        ids: ['compare'],
-        label: 'Compare',
-        scopes: ['configuration'],
-        matches: () => true,
-        load: async () => view,
-      },
-      {
-        ids: ['summary'],
-        label: 'Summary',
-        scopes: ['organization'],
-        matches: () => true,
-        load: async () => view,
-      },
-    ];
-    expect(actionsForScope(descriptors, 'organization', true)).toEqual(['compare']);
-  });
-});
 
 describe('resolveDrilldown', () => {
   it('returns null when no descriptor matches', async () => {

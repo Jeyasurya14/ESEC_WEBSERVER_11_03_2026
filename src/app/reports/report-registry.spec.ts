@@ -7,12 +7,7 @@ import { ApiService } from '../core/api/api.service';
 import { ReportSettingsService } from '../shared/report-state/report-settings.service';
 import { Organization } from './license/organization/organization';
 import { User } from './license/user/user';
-import {
-  REPORT_LOADERS,
-  ReportPlaceholderComponent,
-  assertNoDuplicateReportKeys,
-  loadReport,
-} from './report-registry';
+import { REPORT_LOADERS, ReportPlaceholderComponent, loadReport } from './report-registry';
 
 const EXPECTED_REPORT_KEYS = [
   'MY REPORTS/Server',
@@ -46,25 +41,6 @@ const EXPECTED_REPORT_KEYS = [
 describe('report registry', () => {
   it('registers every expected report key', () => {
     expect(new Set(REPORT_LOADERS.keys())).toEqual(new Set(EXPECTED_REPORT_KEYS));
-  });
-
-
-  it('refuses a report list with a repeated key', () => {
-    expect(() =>
-      assertNoDuplicateReportKeys([
-        ['LICENSE/Organization', 1],
-        ['LICENSE/Organization', 2],
-      ]),
-    ).toThrow('registers the same report key twice');
-  });
-
-  it('accepts a report list where every key is unique', () => {
-    expect(() =>
-      assertNoDuplicateReportKeys([
-        ['LICENSE/Organization', 1],
-        ['LICENSE/Division', 2],
-      ]),
-    ).not.toThrow();
   });
 
   it('opens the real component for a registered screen', async () => {

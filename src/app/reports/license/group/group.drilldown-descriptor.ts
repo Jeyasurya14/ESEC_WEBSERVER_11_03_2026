@@ -4,7 +4,7 @@ export const reservationDrilldown: DrilldownDescriptor = {
   ids: ['reservation'],
   label: 'Reservation',
   scopes: ['organization'],
-  matches: () => true,
+  matches: ({ tile }) => !!tile,
   load: async ({ tile, reportRange }) => ({
     component: (await import('./group')).Group,
     inputs: {

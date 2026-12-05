@@ -47,7 +47,8 @@ export const detailDrilldown: DrilldownDescriptor = {
     // (departmentDrilldown) owns the 'department' id for organization scope / inheritRange.
     'department',
   ],
-  label: '', // unused: this multi-id descriptor has no single label; LABELS in license-actions.ts remains the permanent source of display text
+  // No single `label`: this multi-id descriptor covers many actions; LABELS in
+  // license-actions.ts remains the permanent source of display text.
   scopes: ['organization', 'division', 'department', 'group', 'configuration'],
   matches: (context) => {
     if (!context.tile) return false;

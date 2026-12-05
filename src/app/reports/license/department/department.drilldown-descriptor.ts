@@ -7,7 +7,8 @@ export const departmentDrilldown: DrilldownDescriptor = {
   // detail.drilldown-descriptor.ts's carve-out for the 'department' id must stay the exact
   // logical complement of this predicate; drilldown-registry.spec.ts's "has at most one
   // descriptor matching any (scope, configuration, inheritRange, id)" test guards that.
-  matches: ({ scope, inheritRange }) => scope === 'organization' || inheritRange === true,
+  matches: ({ tile, scope, inheritRange }) =>
+    !!tile && (scope === 'organization' || inheritRange === true),
   load: async ({ tile, reportRange, scope }) => ({
     component: (await import('./department')).Department,
     inputs: {

@@ -45,7 +45,10 @@ describe('ALL_DRILLDOWN_DESCRIPTORS', () => {
             const matching = ALL_DRILLDOWN_DESCRIPTORS.filter(
               (descriptor) => descriptor.ids.includes(id) && descriptor.matches(context),
             );
-            expect(matching.length).toBeLessThanOrEqual(1);
+            expect(
+              matching.length,
+              `expected at most one descriptor to match (scope=${scope}, configuration=${configuration}, inheritRange=${inheritRange}, id=${id}), got ${matching.length}`,
+            ).toBeLessThanOrEqual(1);
           }
         }
       }
