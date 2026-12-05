@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiService } from '../core/api/api.service';
 import { ReportSettingsService } from '../shared/report-state/report-settings.service';
 import { Organization } from './license/organization/organization';
+import { User } from './license/user/user';
 import {
   REPORT_LOADERS,
   ReportPlaceholderComponent,
@@ -35,6 +36,11 @@ describe('report registry', () => {
   it('opens the real component for a registered screen', async () => {
     const component = await loadReport({ mainMenuName: 'LICENSE', subMenuName: 'Organization' });
     expect(component).toBe(Organization);
+  });
+
+  it('opens User through its own descriptor', async () => {
+    const component = await loadReport({ mainMenuName: 'LICENSE', subMenuName: 'User' });
+    expect(component).toBe(User);
   });
 
   it('opens the placeholder for a screen without a component yet', async () => {
