@@ -14,7 +14,41 @@ import {
   loadReport,
 } from './report-registry';
 
+const EXPECTED_REPORT_KEYS = [
+  'MY REPORTS/Server',
+  'MY REPORTS/Feature',
+  'MY REPORTS/Division',
+  'MY REPORTS/Department',
+  'MY REPORTS/Group',
+  'DASHBOARD/Configuration',
+  'DASHBOARD/Division',
+  'DASHBOARD/Department',
+  'DASHBOARD/Agent (Linux)',
+  'DASHBOARD/Agent (Windows)',
+  'LICENSE/Organization',
+  'LICENSE/Division',
+  'LICENSE/Department',
+  'LICENSE/Group',
+  'LICENSE/Organization By Week',
+  'LICENSE/Organization By Year Month',
+  'LICENSE/My Feature',
+  'LICENSE/Report Type 1',
+  'LICENSE/Denial',
+  'LICENSE/Borrow',
+  'LICENSE/Usage',
+  'LICENSE/User',
+  'LICENSE/Computer',
+  'LICENSE/Group Member',
+  'LICENSE/License and Agent Combined',
+  'LICENSE/Debug Data',
+];
+
 describe('report registry', () => {
+  it('registers every expected report key', () => {
+    expect(new Set(REPORT_LOADERS.keys())).toEqual(new Set(EXPECTED_REPORT_KEYS));
+  });
+
+
   it('refuses a report list with a repeated key', () => {
     expect(() =>
       assertNoDuplicateReportKeys([

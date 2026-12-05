@@ -1,7 +1,25 @@
 import { ChangeDetectionStrategy, Component, Type, input } from '@angular/core';
 import { UserMenu } from '../core/models';
-import { buildReportRegistry } from './report-descriptor';
+import { ReportDescriptor, buildReportRegistry } from './report-descriptor';
+import { myLicenseReport } from './my-reports/my-license-report.descriptor';
+import { dashboardLicense } from './dashboard/dashboard-license.descriptor';
+import { dashboardAgent } from './dashboard/dashboard-agent.descriptor';
+import { organizationReport } from './license/organization/organization.descriptor';
+import { divisionReport } from './license/division/division.descriptor';
+import { departmentReport } from './license/department/department.descriptor';
+import { groupReport } from './license/group/group.descriptor';
+import { organizationWeekReport } from './license/organization-week/organization-week.descriptor';
+import { organizationComparisonReport } from './license/organization-comparison/organization-comparison.descriptor';
+import { featureGroupsReport } from './license/feature-groups/feature-groups.descriptor';
+import { customReportReport } from './license/custom-report/custom-report.descriptor';
+import { denialReport } from './license/denial/denial.descriptor';
+import { borrowReport } from './license/borrow/borrow.descriptor';
+import { usageReport } from './license/usage/usage.descriptor';
 import { userReport } from './license/user/user.descriptor';
+import { computerReport } from './license/computer/computer.descriptor';
+import { groupMemberReport } from './license/group-member/group-member.descriptor';
+import { licenseAgentReport } from './license/license-agent/license-agent.descriptor';
+import { debugDataReport } from './license/debug-data/debug-data.descriptor';
 
 @Component({
   selector: 'app-report-placeholder',
@@ -16,108 +34,29 @@ export class ReportPlaceholderComponent {
   readonly menu = input.required<UserMenu>();
 }
 
-const REPORT_ENTRIES: ReadonlyArray<[string, () => Promise<Type<unknown>>]> = [
-  ...['Server', 'Feature', 'Division', 'Department', 'Group'].map(
-    (screen): [string, () => Promise<Type<unknown>>] => [
-      `MY REPORTS/${screen}`,
-      () => import('./my-reports/my-license-report').then(({ MyLicenseReport }) => MyLicenseReport),
-    ],
-  ),
-  ...['Configuration', 'Division', 'Department'].map(
-    (screen): [string, () => Promise<Type<unknown>>] => [
-      `DASHBOARD/${screen}`,
-      () =>
-        import('./dashboard/dashboard-license').then(({ DashboardLicense }) => DashboardLicense),
-    ],
-  ),
-  ...['Agent (Linux)', 'Agent (Windows)'].map((screen): [string, () => Promise<Type<unknown>>] => [
-    `DASHBOARD/${screen}`,
-    () => import('./dashboard/dashboard-agent').then(({ DashboardAgent }) => DashboardAgent),
-  ]),
-  [
-    'LICENSE/Organization',
-    () =>
-      import('./license/organization/organization').then(
-        (reportModule) => reportModule.Organization,
-      ),
-  ],
-  [
-    'LICENSE/Division',
-    () => import('./license/division/division').then((reportModule) => reportModule.Division),
-  ],
-  [
-    'LICENSE/Department',
-    () => import('./license/department/department').then((reportModule) => reportModule.Department),
-  ],
-  [
-    'LICENSE/Group',
-    () => import('./license/group/group').then((reportModule) => reportModule.Group),
-  ],
-  [
-    'LICENSE/Organization By Week',
-    () =>
-      import('./license/organization-week/organization-week').then(
-        (reportModule) => reportModule.OrganizationWeek,
-      ),
-  ],
-  [
-    'LICENSE/Organization By Year Month',
-    () =>
-      import('./license/organization-comparison/organization-comparison').then(
-        (reportModule) => reportModule.OrganizationComparison,
-      ),
-  ],
-  [
-    'LICENSE/My Feature',
-    () =>
-      import('./license/feature-groups/feature-groups').then(
-        (reportModule) => reportModule.FeatureGroups,
-      ),
-  ],
-  [
-    'LICENSE/Report Type 1',
-    () =>
-      import('./license/custom-report/custom-report').then(
-        (reportModule) => reportModule.CustomReport,
-      ),
-  ],
-  [
-    'LICENSE/Denial',
-    () => import('./license/denial/denial').then((reportModule) => reportModule.Denial),
-  ],
-  [
-    'LICENSE/Borrow',
-    () => import('./license/borrow/borrow').then((reportModule) => reportModule.Borrow),
-  ],
-  [
-    'LICENSE/Usage',
-    () => import('./license/usage/usage').then((reportModule) => reportModule.Usage),
-  ],
-  [
-    'LICENSE/Computer',
-    () => import('./license/computer/computer').then((reportModule) => reportModule.Computer),
-  ],
-  [
-    'LICENSE/Group Member',
-    () =>
-      import('./license/group-member/group-member').then(
-        (reportModule) => reportModule.GroupMember,
-      ),
-  ],
-  [
-    'LICENSE/License and Agent Combined',
-    () =>
-      import('./license/license-agent/license-agent').then(
-        (reportModule) => reportModule.LicenseAgent,
-      ),
-  ],
-  [
-    'LICENSE/Debug Data',
-    () => import('./license/debug-data/debug-data').then((reportModule) => reportModule.DebugData),
-  ],
+const ALL_REPORT_DESCRIPTORS: readonly ReportDescriptor[] = [
+  myLicenseReport,
+  dashboardLicense,
+  dashboardAgent,
+  organizationReport,
+  divisionReport,
+  departmentReport,
+  groupReport,
+  organizationWeekReport,
+  organizationComparisonReport,
+  featureGroupsReport,
+  customReportReport,
+  denialReport,
+  borrowReport,
+  usageReport,
+  userReport,
+  computerReport,
+  groupMemberReport,
+  licenseAgentReport,
+  debugDataReport,
 ];
 
-export const REPORT_LOADERS = buildReportRegistry([userReport], REPORT_ENTRIES);
+export const REPORT_LOADERS = buildReportRegistry(ALL_REPORT_DESCRIPTORS, []);
 
 export function assertNoDuplicateReportKeys(reportEntries: ReadonlyArray<[string, unknown]>): void {
   const uniqueReportKeys = new Set(reportEntries.map(([reportKey]) => reportKey));
@@ -127,8 +66,6 @@ export function assertNoDuplicateReportKeys(reportEntries: ReadonlyArray<[string
     );
   }
 }
-
-assertNoDuplicateReportKeys(REPORT_ENTRIES);
 
 const RELOADED_AFTER_LOAD_FAILURE = 'esec:reloaded-after-report-load-failure';
 
