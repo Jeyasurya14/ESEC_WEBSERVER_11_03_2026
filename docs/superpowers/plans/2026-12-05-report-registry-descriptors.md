@@ -680,8 +680,10 @@ Expected: PASS, zero new errors.
 
 - [ ] **Step 3: Grep for dead references to deleted symbols**
 
-Run: `grep -rn "LICENSE_ACTIONS\|CONFIGURATION_ACTIONS\|loadBundleView\|loadConfigurationView\|loadBreakdownView\|loadDetailOrGroupView\|BREAKDOWN_REPORTS\|REPORT_ENTRIES" src/app`
-Expected: no matches (everything was deleted in Tasks 3, 5–9) — if any remain, remove them.
+Run: `grep -rn "loadBundleView\|loadConfigurationView\|loadBreakdownView\|loadDetailOrGroupView\|BREAKDOWN_REPORTS\|REPORT_ENTRIES" src/app`
+Expected: no matches (everything was deleted in Tasks 3, 5–8) — if any remain, remove them.
+
+Note: `LICENSE_ACTIONS` and `CONFIGURATION_ACTIONS` are NOT in this list — per the Task 9 ruling (`license-actions.ts` stays permanently untouched), those two tables are still live production code, not dead code. Do not remove them.
 
 - [ ] **Step 4: Manually smoke-check one report from each migrated family in the running app**
 
