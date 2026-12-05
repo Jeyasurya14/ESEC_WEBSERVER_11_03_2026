@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Type, input } from '@angular/core';
 import { UserMenu } from '../core/models';
+import { buildReportRegistry } from './report-descriptor';
 
 @Component({
   selector: 'app-report-placeholder',
@@ -116,7 +117,7 @@ const REPORT_ENTRIES: ReadonlyArray<[string, () => Promise<Type<unknown>>]> = [
   ],
 ];
 
-export const REPORT_LOADERS = new Map<string, () => Promise<Type<unknown>>>(REPORT_ENTRIES);
+export const REPORT_LOADERS = buildReportRegistry([], REPORT_ENTRIES);
 
 export function assertNoDuplicateReportKeys(reportEntries: ReadonlyArray<[string, unknown]>): void {
   const uniqueReportKeys = new Set(reportEntries.map(([reportKey]) => reportKey));
