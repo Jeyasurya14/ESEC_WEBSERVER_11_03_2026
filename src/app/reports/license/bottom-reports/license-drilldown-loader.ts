@@ -30,18 +30,13 @@ export const loadLicenseDrilldown: LicenseDrilldownLoader = async (action, conte
   const resolved = resolveDrilldown(ALL_DRILLDOWN_DESCRIPTORS, action, context);
   if (resolved) return resolved;
 
-  const { scope, tile, rows, range, settings, configuration, inheritRange } = context;
+  const { scope, tile, range, settings, configuration, inheritRange } = context;
   const supported = configuration ? CONFIGURATION_ACTIONS : LICENSE_ACTIONS[scope];
   const view = supported.find((id) => id === action);
   if (!view) return null;
 
-  if (view === 'bundle') {
-    if (!rows.length) return null;
-    return {
-      component: (await import('./bundle/license-bundle')).LicenseBundle,
-      inputs: { rows: [...rows] },
-    };
-  }
+  // Bundle is owned by its descriptor; reaching here means it did not match (e.g. no rows).
+  if (view === 'bundle') return null;
   if (!tile) return null;
   const configurationView = configuration
     ? await loadConfigurationView(view, configuration, range)

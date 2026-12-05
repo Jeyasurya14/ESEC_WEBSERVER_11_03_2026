@@ -47,8 +47,12 @@ export function resolveDrilldown(
   context: LicenseDrilldownContext,
 ): Promise<LicenseDrilldownView> | null {
   const contextWithId = { ...context, id };
+  const effectiveScope = context.configuration ? 'configuration' : context.scope;
   const matching = descriptors.filter(
-    (descriptor) => descriptor.ids.includes(id) && descriptor.matches(contextWithId),
+    (descriptor) =>
+      descriptor.ids.includes(id) &&
+      descriptor.scopes.includes(effectiveScope) &&
+      descriptor.matches(contextWithId),
   );
   if (matching.length === 0) return null;
   if (matching.length > 1) {

@@ -207,6 +207,17 @@ describe('Bottom report components through their shared renderers', () => {
     expect(fixture.componentInstance.reportData.error()).toBe('');
   });
 
+  it('opens bundle with the loaded rows', async () => {
+    const view = await loadLicenseDrilldown('bundle', {
+      scope: 'organization',
+      tile: null,
+      rows: [row],
+      settings,
+      range: { startDate: new Date(2026, 10, 1), endDate: new Date(2026, 10, 15), workingDaysOnly: true },
+    });
+    expect(view!.inputs['rows']).toEqual([row]);
+  });
+
   it.each(literal(['division', 'department', 'reservation']))(
     'preserves the parent calendar period when opening %s',
     async (action) => {
