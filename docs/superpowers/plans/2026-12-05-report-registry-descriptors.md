@@ -589,55 +589,72 @@ git commit -m "feat(license): migrate detail/group-details drilldowns to a self-
 
 ---
 
-### Task 9: Retire `LICENSE_ACTIONS`/`CONFIGURATION_ACTIONS`; derive the action bar from descriptors
+### Task 9 (replanned after Task 8's review — see ledger ruling): harden the descriptor-vs-descriptor split; `license-actions.ts` stays as-is permanently
+
+**Why this task changed:** Task 8's review found that the original Task 9 (delete `LICENSE_ACTIONS`/`CONFIGURATION_ACTIONS`, derive the action bar purely from `actionsForScope(ALL_DRILLDOWN_DESCRIPTORS, ...)`) cannot work: `detailDrilldown.matches` depends on both tables, keeping them creates a real circular import (`license-actions.ts` → `drilldown-registry.ts` → `detail.drilldown-descriptor.ts` → `license-actions.ts`), and `actionsForScope`'s coarse `scopes`-only filtering can't reproduce the real per-id-per-scope legality that `detailDrilldown`'s `matches()` now encodes (it would wrongly list ids like `history`/`qos` for `group` scope, and list `department` twice). Fixing that properly would mean reshaping `DrilldownDescriptor` and re-touching all six already-reviewed descriptor files from Tasks 5–8 — not worth it for a secondary goal (the plan's real goal, descriptor-driven *dispatch*, is already fully achieved). **Ruling: `license-actions.ts` (`LICENSE_ACTIONS`, `CONFIGURATION_ACTIONS`, `licenseActions()`) is not touched by this plan at all, permanently.** This task instead hardens the one real risk Task 8 introduced: the `department` id's eligibility is now split across two files (`department.drilldown-descriptor.ts`'s `matches` and `detail.drilldown-descriptor.ts`'s carve-out) with no shared test protecting the invariant that exactly one of them matches any given context.
 
 **Files:**
-- Modify: `src/app/reports/license/bottom-reports/license-actions.ts` (delete `LICENSE_ACTIONS`, `CONFIGURATION_ACTIONS`, `SCOPED_START`, `USAGE_ACTIONS`; `licenseActions()` now calls `actionsForScope(ALL_DRILLDOWN_DESCRIPTORS, scope, !!configuration)` and maps ids to labels pulled from each descriptor's own `label` field for its first id, with the same `customLabels`/`disabled` logic as today)
-- Test: `license-actions.spec.ts` (existing suite — must keep passing unchanged, since it asserts on `licenseActions()`'s return value and `LICENSE_ACTIONS`'s shape; if `LICENSE_ACTIONS` itself is deleted, replace its direct references in the spec with equivalent `actionsForScope(...)` assertions, keeping the exact same expected arrays)
+- Create: `src/app/reports/license/bottom-reports/drilldown-registry.spec.ts`
+- Modify: `src/app/reports/license/department/department.drilldown-descriptor.ts` (add a one-line comment cross-referencing the carve-out)
+- Modify: `src/app/reports/license/bottom-reports/detail/detail.drilldown-descriptor.ts` (fix the stale `label: '' // unused ... until Task 9` comment — Task 9 no longer touches labels, so reword to explain `label` is simply unused for this multi-id descriptor; add the two missing test cases to `license-drilldown-components.spec.ts` or `license-drilldown-loader.spec.ts`, whichever already hosts similar cases)
 
 **Interfaces:**
-- Consumes: `actionsForScope`, `ALL_DRILLDOWN_DESCRIPTORS` (Tasks 4–8).
-- Produces: `licenseActions()` keeps its exact existing signature and behavior (same call sites in `license-drilldown.ts` are untouched).
+- Consumes: `ALL_DRILLDOWN_DESCRIPTORS` (from `drilldown-registry.ts`, Tasks 4–8), `LicenseScope`, `LicenseActionId`.
+- Produces: nothing new consumed by later tasks — this is a hardening/test task.
 
-- [ ] **Step 1: Update `license-actions.spec.ts`'s direct `LICENSE_ACTIONS` assertions to go through `actionsForScope`**
+- [ ] **Step 1: Write the registry-level invariant test**
 
-Replace `expect(LICENSE_ACTIONS.organization).toEqual([...])` with
-`expect(actionsForScope(ALL_DRILLDOWN_DESCRIPTORS, 'organization', false)).toEqual([...])`, keeping the exact same expected array literal (the ordering is pinned by descriptor array order chosen in Tasks 5–8: `summary, utilization, history, qos, heatmap, month, date, hours, usage, utilizationHours, checkoutUser, checkoutCount, longDuration, denial, borrow, division, department, reservation, assetInfo, debugData, bundle` — if the descriptor list order from earlier tasks doesn't already produce this, reorder `ALL_DRILLDOWN_DESCRIPTORS` in `license-drilldown-loader.ts`, not the test). Do the same for `department`/`division`/`group`. The `licenseActions(...)` label/disabled tests need no change — they exercise the function's existing contract.
-
-- [ ] **Step 2: Run the updated spec to verify it fails against today's still-present legacy table**
-
-Run: `npx vitest run src/app/reports/license/bottom-reports/license-actions.spec.ts`
-Expected: the `actionsForScope`-based assertions FAIL (function not yet wired to real descriptors) while `licenseActions(...)` ones still pass.
-
-- [ ] **Step 3: Rewrite `licenseActions()` in `license-actions.ts` to derive from descriptors**
-
+In the new `drilldown-registry.spec.ts`:
 ```ts
-export function licenseActions(
-  scope: LicenseScope,
-  settings: Pick<ReportSettings, 'divisionLabel' | 'departmentLabel'>,
-  rowCount: number,
-  allowed: readonly LicenseActionId[] = actionsForScope(ALL_DRILLDOWN_DESCRIPTORS, scope, false),
-): readonly ReportAction<LicenseActionId>[] {
-  // same body as today, reading labels from LABELS (kept) or customLabels
-}
+import { ALL_DRILLDOWN_DESCRIPTORS } from './drilldown-registry';
+
+const SCOPES = ['organization', 'division', 'department', 'group'] as const;
+const INHERIT_RANGE = [undefined, false, true] as const;
+
+describe('ALL_DRILLDOWN_DESCRIPTORS', () => {
+  it('has at most one descriptor matching any (scope, configuration, inheritRange, id)', () => {
+    const allIds = [...new Set(ALL_DRILLDOWN_DESCRIPTORS.flatMap((d) => d.ids))];
+    for (const scope of SCOPES) {
+      for (const configuration of [undefined, 'Some Config']) {
+        for (const inheritRange of INHERIT_RANGE) {
+          for (const id of allIds) {
+            const context = { scope, tile: fixtureTile, rows: [fixtureRow], range: fixtureRange, settings: fixtureSettings, configuration, inheritRange, id };
+            const matching = ALL_DRILLDOWN_DESCRIPTORS.filter((d) => d.ids.includes(id) && d.matches(context));
+            expect(matching.length).toBeLessThanOrEqual(1);
+          }
+        }
+      }
+    }
+  });
+});
 ```
-Keep the `LABELS` record (display labels) as-is — descriptors' own `label` field was a placeholder for the multi-id `detailDrilldown` (Task 8) and isn't a reliable per-id label source; `LABELS` stays the single source of truth for display text. Delete `LICENSE_ACTIONS`, `CONFIGURATION_ACTIONS`, `SCOPED_START`, `USAGE_ACTIONS`, and the now-unused `OrganizationAction`/`ScopedAction` type aliases.
+(Build `fixtureTile`/`fixtureRow`/`fixtureRange`/`fixtureSettings` the same way `license-drilldown-components.spec.ts` already does — reuse its existing fixtures via import rather than duplicating them, if they're exported; otherwise construct minimal equivalents.) This test does not call `resolveDrilldown` itself (that would need async handling per case) — it directly checks the `matches` invariant `resolveDrilldown` relies on, across the full combination space, which is the gap the reviewer identified.
 
-- [ ] **Step 4: Run the full spec to verify it passes**
+- [ ] **Step 2: Run it to verify it passes against the current code**
 
-Run: `npx vitest run src/app/reports/license/bottom-reports/license-actions.spec.ts`
-Expected: PASS.
+Run: `npx ng test --watch=false --progress=false --include src/app/reports/license/bottom-reports/drilldown-registry.spec.ts`
+Expected: PASS. If it fails, that means Task 8's `department` carve-out and Task 7's `departmentDrilldown.matches` are not exact logical complements for some combination — stop and investigate before proceeding; do not weaken the test to make it pass.
 
-- [ ] **Step 5: Run every drilldown-adjacent suite as a regression pass**
+- [ ] **Step 3: Add the cross-reference comment and fix the stale comment**
 
-Run: `npx vitest run src/app/reports/license/bottom-reports src/app/reports/report-registry.spec.ts`
-Expected: PASS, all files.
+In `department.drilldown-descriptor.ts`, add a one-line comment above `matches` noting that `detail.drilldown-descriptor.ts`'s carve-out for `'department'` must stay the exact logical complement of this predicate (point at the new `drilldown-registry.spec.ts` test by name). In `detail.drilldown-descriptor.ts`, reword the stale `label: '' // unused: label comes from LABELS in license-actions.ts until Task 9` comment to `label: '' // unused: this multi-id descriptor has no single label; LABELS in license-actions.ts remains the permanent source of display text` (no behavior change, comment only).
+
+- [ ] **Step 4: Add the two missing test cases the reviewer flagged**
+
+Add to whichever spec file already has similar cases for this descriptor pair (`license-drilldown-loader.spec.ts`'s `routes`-style `it.each`, or `license-drilldown-components.spec.ts`'s `preserves the parent calendar period` test, following its existing style):
+- `(scope: 'division', action: 'department', inheritRange: false)` → explicit, not just the implicit "no `inheritRange` key" case already pinned — asserts the same `GroupDetails`/`view: 'department'`/`scope: 'division'` result as the undefined case.
+- `(scope: 'organization', action: 'department', inheritRange: true)` → asserts the Department breakdown page opens WITHOUT `parentDivision: true` in its inputs (i.e. `inheritRange` being true doesn't change organization-scope behavior, only division-scope behavior).
+
+- [ ] **Step 5: Run the full drilldown-adjacent suite as a regression pass**
+
+Run: `npx ng test --watch=false --progress=false --include src/app/reports/license/bottom-reports`
+Expected: PASS, all files, including the two new cases and the new invariant test.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/app/reports/license/bottom-reports/license-actions.ts src/app/reports/license/bottom-reports/license-actions.spec.ts
-git commit -m "refactor(license): derive the drilldown action bar from descriptors, retire LICENSE_ACTIONS"
+git add src/app/reports/license/bottom-reports/drilldown-registry.spec.ts src/app/reports/license/department/department.drilldown-descriptor.ts src/app/reports/license/bottom-reports/detail/detail.drilldown-descriptor.ts src/app/reports/license/bottom-reports/license-drilldown-loader.spec.ts src/app/reports/license/bottom-reports/license-drilldown-components.spec.ts
+git commit -m "test(license): harden the department descriptor split and fix a stale comment"
 ```
 
 ---
